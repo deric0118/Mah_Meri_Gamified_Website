@@ -822,6 +822,86 @@ body.dialogue-open .act4 .rhythm-panel { opacity: 0; visibility: hidden; pointer
 .act4.celebrate .fire-glow { opacity: 1; animation: firePulse 0.6s ease-out infinite alternate; }
 .act4.celebrate { filter: saturate(1.2) brightness(1.08); transition: filter 1s ease; }
 
+/* Subtle screen-border rays & glitters for Act IV hit feedback */
+.rhythm-border-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  overflow: hidden;
+}
+.rhythm-border-fx::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  opacity: 0;
+  pointer-events: none;
+  filter: blur(6px);
+}
+.rhythm-border-fx.fx-miss::before {
+  box-shadow:
+    inset 0 0 28px 6px rgba(235, 48, 32, 0.34),
+    inset 0 0 65px 14px rgba(190, 25, 15, 0.16);
+  background:
+    radial-gradient(ellipse 65% 9% at 50% 0%, rgba(255, 75, 55, 0.38) 0%, rgba(220, 40, 25, 0.12) 55%, transparent 100%),
+    radial-gradient(ellipse 65% 9% at 50% 100%, rgba(255, 75, 55, 0.38) 0%, rgba(220, 40, 25, 0.12) 55%, transparent 100%),
+    radial-gradient(ellipse 7% 65% at 0% 50%, rgba(255, 75, 55, 0.36) 0%, rgba(220, 40, 25, 0.12) 55%, transparent 100%),
+    radial-gradient(ellipse 7% 65% at 100% 50%, rgba(255, 75, 55, 0.36) 0%, rgba(220, 40, 25, 0.12) 55%, transparent 100%);
+  animation: borderRayPulse 0.52s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+.rhythm-border-fx.fx-good::before {
+  box-shadow:
+    inset 0 0 30px 6px rgba(255, 220, 110, 0.34),
+    inset 0 0 70px 14px rgba(255, 245, 200, 0.16);
+  background:
+    radial-gradient(ellipse 68% 10% at 50% 0%, rgba(255, 252, 230, 0.45) 0%, rgba(250, 205, 85, 0.16) 55%, transparent 100%),
+    radial-gradient(ellipse 68% 10% at 50% 100%, rgba(255, 252, 230, 0.45) 0%, rgba(250, 205, 85, 0.16) 55%, transparent 100%),
+    radial-gradient(ellipse 8% 68% at 0% 50%, rgba(255, 250, 220, 0.42) 0%, rgba(250, 205, 85, 0.15) 55%, transparent 100%),
+    radial-gradient(ellipse 8% 68% at 100% 50%, rgba(255, 250, 220, 0.42) 0%, rgba(250, 205, 85, 0.15) 55%, transparent 100%);
+  animation: borderRayPulse 0.56s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+.rhythm-border-fx.fx-perfect::before {
+  box-shadow:
+    inset 0 0 34px 8px rgba(255, 230, 125, 0.42),
+    inset 0 0 80px 18px rgba(255, 250, 215, 0.22);
+  background:
+    radial-gradient(ellipse 75% 12% at 50% 0%, rgba(255, 255, 245, 0.55) 0%, rgba(255, 215, 95, 0.22) 55%, transparent 100%),
+    radial-gradient(ellipse 75% 12% at 50% 100%, rgba(255, 255, 245, 0.55) 0%, rgba(255, 215, 95, 0.22) 55%, transparent 100%),
+    radial-gradient(ellipse 9% 75% at 0% 50%, rgba(255, 255, 240, 0.5) 0%, rgba(255, 215, 95, 0.2) 55%, transparent 100%),
+    radial-gradient(ellipse 9% 75% at 100% 50%, rgba(255, 255, 240, 0.5) 0%, rgba(255, 215, 95, 0.2) 55%, transparent 100%);
+  animation: borderRayPulse 0.62s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+@keyframes borderRayPulse {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.border-glitter {
+  position: absolute;
+  width: var(--sz, 6px);
+  height: var(--sz, 6px);
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #ffe999 55%, rgba(255, 210, 80, 0) 100%);
+  box-shadow: 0 0 8px 1px rgba(255, 240, 170, 0.9), 0 0 14px 2px rgba(255, 210, 90, 0.55);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: borderGlitterTwinkle 0.65s ease-out forwards;
+}
+.border-glitter::after {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  background:
+    linear-gradient(90deg, transparent 42%, rgba(255, 255, 255, 0.9) 50%, transparent 58%),
+    linear-gradient(0deg, transparent 42%, rgba(255, 255, 255, 0.9) 50%, transparent 58%);
+  transform: rotate(var(--rot, 0deg));
+}
+@keyframes borderGlitterTwinkle {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  30% { opacity: 1; transform: translate(calc(-50% + var(--gx, 0px) * 0.4), calc(-50% + var(--gy, 0px) * 0.4)) scale(1.15); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--gx, 0px)), calc(-50% + var(--gy, 0px))) scale(0.2); }
+}
+
 /* ------------------------------ Dialogue ------------------------------ */
 .dialogue-box {
   position: fixed;

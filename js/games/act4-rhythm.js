@@ -19,33 +19,69 @@ window.Games[4] = (function () {
   const KEY_LABELS = ['A', 'S', 'D'];
 
   let root, opts, timers, keyHandler, visHandler, raf;
-  let lanes, laneNotes, rings, harmonyFill, harmonyText, comboEl, timeEl, startPanel, fireGlow;
+  let lanes, laneNotes, rings, harmonyFill, harmonyText, comboEl, timeEl, startPanel, fireGlow, borderFx;
   let chart, harmony, combo, bestCombo, running, won, t0, usingAudio, nextBeat, gainGood, gainPerfect, lastPulseBeat;
+  let bgVideos, activeBgIdx, bgRolling, bgSwitching, bgFadeTimer;
+  let music, musicFadeTimer, musicFading, MUSIC_VOL = 0.85;
 
   function mount(host, o) {
     opts = o;
     timers = [];
+    bgVideos = [];
+    activeBgIdx = 0;
+    bgRolling = false;
+    bgSwitching = false;
     root = UI.el('div', { class: 'stage act4' });
-    const bgVideo = UI.el('video', {
-      class: 'stage-bg', autoplay: true, muted: true, loop: true, playsinline: true,
-      poster: ASSETS.act4.bg, src: ASSETS.act4.video
+
+    const bgWrap = UI.el('div', { class: 'stage-bg', style: { zIndex: '0' } });
+    const danceSources = (ASSETS.act4 && ASSETS.act4.videos && ASSETS.act4.videos.length)
+      ? ASSETS.act4.videos
+      : [ASSETS.act4.video];
+
+    danceSources.forEach((src, idx) => {
+      const v = UI.el('video', {
+        class: 'stage-bg', muted: true, playsinline: true, preload: 'auto', src: src,
+        style: {
+          opacity: idx === 0 ? '1' : '0',
+          zIndex: idx === 0 ? '1' : '0',
+          transition: 'opacity 0.75s ease-in-out'
+        }
+      });
+      v.muted = true;
+      // Prime the first frame so the stage shows game4_dance_1 at the exact same size/aspect ratio before Start Dance
+      v.addEventListener('loadedmetadata', () => {
+        if (!bgRolling && v.currentTime === 0) {
+          try { v.currentTime = 0.01; } catch (e) { /* ignore */ }
+        }
+      });
+      // Start crossfading into the next video 0.75s before the current one ends for a seamless loop
+      v.addEventListener('timeupdate', () => {
+        if (!bgRolling || bgSwitching || activeBgIdx !== idx || bgVideos.length < 2) return;
+        if (v.duration && isFinite(v.duration) && v.duration - v.currentTime <= 0.75) {
+          switchBgVideo((idx + 1) % bgVideos.length);
+        }
+      });
+      v.addEventListener('ended', () => {
+        if (!bgRolling || !bgVideos.length) return;
+        if (activeBgIdx === idx && !bgSwitching) {
+          switchBgVideo((idx + 1) % bgVideos.length);
+        }
+      });
+      v.addEventListener('error', () => {
+        if (!bgRolling || bgVideos.length < 2) return;
+        const nextIdx = (idx + 1) % bgVideos.length;
+        if (nextIdx !== idx) switchBgVideo(nextIdx);
+      });
+      bgVideos.push(v);
+      bgWrap.appendChild(v);
     });
-    bgVideo.muted = true;
-    bgVideo.addEventListener('error', () => {
-      const alt = encodeURI('assets/images/Game 4 Rhythm Game/act4_background.mp4');
-      if (!bgVideo.dataset.retried) {
-        bgVideo.dataset.retried = '1';
-        bgVideo.src = alt;
-        bgVideo.load();
-      } else {
-        bgVideo.removeAttribute('src');
-        bgVideo.load();
-      }
-    });
-    root.appendChild(bgVideo);
+    root.appendChild(bgWrap);
+
     fireGlow = UI.el('div', { class: 'fire-glow' });
     root.appendChild(fireGlow);
     root.appendChild(UI.el('div', { class: 'lane-shade' }));
+    borderFx = UI.el('div', { class: 'rhythm-border-fx' });
+    root.appendChild(borderFx);
 
     // Top: harmony bar + combo + time
     harmonyFill = UI.el('span');
@@ -142,6 +178,126 @@ window.Games[4] = (function () {
     updateHud(SONG_LEN);
   }
 
+  function switchBgVideo(nextIdx) {
+    if (!bgVideos || !bgVideos.length) return;
+    clearTimeout(bgFadeTimer);
+    const prevIdx = activeBgIdx;
+    activeBgIdx = nextIdx;
+    const nextVid = bgVideos[nextIdx];
+    const prevVid = bgVideos[prevIdx];
+
+    if (prevIdx === nextIdx || !prevVid) {
+      bgSwitching = false;
+      nextVid.style.zIndex = '1';
+      nextVid.style.opacity = '1';
+      try { nextVid.currentTime = 0; } catch (e) { /* ignore */ }
+      const p = nextVid.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      return;
+    }
+
+    bgSwitching = true;
+    // Place the incoming video on top and fade it in from 0 -> 1 while the outgoing video stays at opacity 1 underneath
+    prevVid.style.zIndex = '0';
+    prevVid.style.opacity = '1';
+    nextVid.style.transition = 'none';
+    nextVid.style.zIndex = '1';
+    nextVid.style.opacity = '0';
+    void nextVid.offsetWidth;
+    nextVid.style.transition = 'opacity 0.75s ease-in-out';
+
+    try { nextVid.currentTime = 0; } catch (e) { /* ignore */ }
+    const p = nextVid.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+
+    requestAnimationFrame(() => {
+      nextVid.style.opacity = '1';
+    });
+
+    bgFadeTimer = setTimeout(() => {
+      bgSwitching = false;
+      if (prevVid && prevVid !== bgVideos[activeBgIdx]) {
+        prevVid.style.opacity = '0';
+        if (!prevVid.paused) prevVid.pause();
+      }
+    }, 780);
+  }
+
+  function startBgVideos() {
+    clearTimeout(bgFadeTimer);
+    bgRolling = true;
+    bgSwitching = false;
+    bgVideos.forEach((v, i) => {
+      v.style.zIndex = i === 0 ? '1' : '0';
+      v.style.opacity = i === 0 ? '1' : '0';
+      if (i !== 0 && !v.paused) v.pause();
+    });
+    activeBgIdx = 0;
+    const first = bgVideos[0];
+    if (first) {
+      try { first.currentTime = 0; } catch (e) { /* ignore */ }
+      const p = first.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+  }
+
+  function pauseBgVideos() {
+    clearTimeout(bgFadeTimer);
+    bgRolling = false;
+    bgSwitching = false;
+    (bgVideos || []).forEach((v) => { if (!v.paused) v.pause(); });
+  }
+
+  function startMusic() {
+    stopMusicImmediate();
+    if (!ASSETS.act4 || !ASSETS.act4.music) return;
+    try {
+      music = new Audio(ASSETS.act4.music);
+      music.loop = true;
+      music.volume = MUSIC_VOL;
+      music.muted = !!AudioFX.muted;
+      musicFading = false;
+      music.play().catch(() => {});
+    } catch (e) { /* ignore */ }
+  }
+
+  function fadeOutMusic(durationMs) {
+    if (!music || musicFading) return;
+    musicFading = true;
+    clearInterval(musicFadeTimer);
+    const dur = durationMs || 3000;
+    const startVol = music.volume;
+    const startTime = performance.now();
+    const targetAudio = music;
+    musicFadeTimer = setInterval(() => {
+      if (!targetAudio || targetAudio !== music) {
+        clearInterval(musicFadeTimer);
+        return;
+      }
+      targetAudio.muted = !!AudioFX.muted;
+      const elapsed = performance.now() - startTime;
+      const frac = Math.min(1, elapsed / dur);
+      targetAudio.volume = Math.max(0, startVol * (1 - frac));
+      if (frac >= 1) {
+        clearInterval(musicFadeTimer);
+        stopMusicImmediate();
+      }
+    }, 40);
+  }
+
+  function stopMusicImmediate() {
+    clearInterval(musicFadeTimer);
+    musicFadeTimer = null;
+    musicFading = false;
+    if (music) {
+      try {
+        music.pause();
+        music.currentTime = 0;
+      } catch (e) { /* ignore */ }
+      music = null;
+    }
+  }
+
   function clock() {
     return usingAudio ? AudioFX.now() - t0 : performance.now() / 1000 - t0;
   }
@@ -156,6 +312,8 @@ window.Games[4] = (function () {
     t0 = (usingAudio ? AudioFX.now() : performance.now() / 1000) + COUNTDOWN + 0.1;
     running = true;
     root.classList.remove('celebrate');
+    startBgVideos();
+    startMusic();
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(loop);
   }
@@ -163,23 +321,24 @@ window.Games[4] = (function () {
   function abort() {
     running = false;
     cancelAnimationFrame(raf);
+    pauseBgVideos();
+    stopMusicImmediate();
     showStartPanel('paused');
   }
 
-  /* ---------- audio guide: soft drum on every beat, gong on every bar ---------- */
+  /* ---------- audio guide: countdown gong before the dance starts ---------- */
   function scheduleAudio(st) {
     if (!usingAudio) return;
-    while (nextBeat * BEAT < st + 0.25 && nextBeat < SONG_BEATS) {
+    while (nextBeat * BEAT < st + 0.25 && nextBeat < 0) {
       const at = t0 + nextBeat * BEAT;
-      if (nextBeat < 0) AudioFX.schedule('gong', at, 0.16);          // countdown
-      else if (nextBeat % 4 === 0) AudioFX.schedule('gong', at, 0.12);
-      else AudioFX.schedule('drum', at, 0.22);
+      AudioFX.schedule('gong', at, 0.16);
       nextBeat += 1;
     }
   }
 
   function loop() {
     if (!running) return;
+    if (music) music.muted = !!AudioFX.muted;
     const st = clock();
     scheduleAudio(st);
     render(st);
@@ -222,6 +381,9 @@ window.Games[4] = (function () {
     }
 
     if (running) updateHud(SONG_LEN - Math.max(0, st));
+    if (running && st >= SONG_LEN - 2.2 && !won && !musicFading) {
+      fadeOutMusic(3000);
+    }
     if (running && st > SONG_LEN + 0.8 && !won) fail();
   }
 
@@ -251,6 +413,7 @@ window.Games[4] = (function () {
       if (best.el) { const el = best.el; el.classList.add('hit'); setTimeout(() => el.remove(), 300); }
       rings[lane].classList.remove('hit'); void rings[lane].offsetWidth; rings[lane].classList.add('hit');
       judge(lane, perfect ? 'Perfect!' : 'Good', perfect ? 'gold' : 'teal');
+      triggerBorderFx(perfect ? 'perfect' : 'good');
       const c = UI.centerIn(rings[lane], root);
       UI.float(root, c.x, c.y - 50, '+' + Math.round(gain * 4) + ' Harmony', 'teal small');
       UI.burst(root, c.x, c.y, perfect ? 8 : 4, 'ember');
@@ -259,6 +422,7 @@ window.Games[4] = (function () {
       // Stray press: small penalty so button-mashing does not work
       harmony = Math.max(0, harmony - 0.6);
       combo = 0;
+      triggerBorderFx('miss');
     }
   }
 
@@ -268,6 +432,39 @@ window.Games[4] = (function () {
     harmony = Math.max(0, harmony - 2);
     if (n.el) { const el = n.el; el.classList.add('missed'); setTimeout(() => el.remove(), 400); }
     judge(n.lane, 'Miss', 'red');
+    triggerBorderFx('miss');
+  }
+
+  function triggerBorderFx(kind) {
+    if (!borderFx) return;
+    borderFx.classList.remove('fx-miss', 'fx-good', 'fx-perfect');
+    void borderFx.offsetWidth;
+    borderFx.classList.add('fx-' + kind);
+
+    if (kind === 'perfect') {
+      // Spawn subtle twinkling glitters along the 4 screen edges
+      const count = 12;
+      for (let i = 0; i < count; i++) {
+        const edge = i % 4; // 0: top, 1: right, 2: bottom, 3: left
+        const along = 6 + Math.random() * 88;
+        const depth = 0.8 + Math.random() * 2.4;
+        let leftPct, topPct, gx = 0, gy = 0;
+        if (edge === 0) { leftPct = along; topPct = depth; gy = 8 + Math.random() * 10; }
+        else if (edge === 1) { leftPct = 100 - depth; topPct = along; gx = -(8 + Math.random() * 10); }
+        else if (edge === 2) { leftPct = along; topPct = 100 - depth; gy = -(8 + Math.random() * 10); }
+        else { leftPct = depth; topPct = along; gx = 8 + Math.random() * 10; }
+
+        const g = UI.el('span', { class: 'border-glitter' });
+        g.style.left = leftPct + '%';
+        g.style.top = topPct + '%';
+        g.style.setProperty('--sz', (5 + Math.random() * 5).toFixed(1) + 'px');
+        g.style.setProperty('--gx', gx.toFixed(1) + 'px');
+        g.style.setProperty('--gy', gy.toFixed(1) + 'px');
+        g.style.setProperty('--rot', Math.floor(Math.random() * 90) + 'deg');
+        borderFx.appendChild(g);
+        setTimeout(() => g.remove(), 680);
+      }
+    }
   }
 
   function judge(lane, text, cls) {
@@ -301,21 +498,30 @@ window.Games[4] = (function () {
     }
     AudioFX.play('gong', 0.3);
     UI.toast('The ancestors join the dance! Best combo: ' + bestCombo, 2800);
-    timers.push(setTimeout(() => opts.onComplete(), 2600));
+    // Fade out music over 3 seconds so it ends right as the result popup appears;
+    // keep the background dance videos rolling until the player clicks Celebrate.
+    fadeOutMusic(3000);
+    timers.push(setTimeout(() => opts.onComplete(), 3000));
   }
 
   function fail() {
     running = false;
     cancelAnimationFrame(raf);
+    pauseBgVideos();
+    fadeOutMusic(3000);
     AudioFX.play('wrong');
     showStartPanel('fail', Math.floor(harmony));
   }
 
   function unmount() {
     running = false;
+    bgRolling = false;
+    bgSwitching = false;
+    clearTimeout(bgFadeTimer);
     cancelAnimationFrame(raf);
     (timers || []).forEach(clearTimeout);
     timers = [];
+    stopMusicImmediate();
     if (keyHandler) window.removeEventListener('keydown', keyHandler);
     if (visHandler) {
       document.removeEventListener('visibilitychange', visHandler);
@@ -323,8 +529,8 @@ window.Games[4] = (function () {
     }
     keyHandler = null; visHandler = null;
     if (root) {
-      const v = root.querySelector('video');
-      if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+      (bgVideos || []).forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); });
+      bgVideos = [];
       root.remove();
     }
     root = null;
