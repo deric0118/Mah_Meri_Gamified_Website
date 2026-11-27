@@ -706,13 +706,21 @@
     detail.innerHTML = '';
     const text = museumTab === 'history' ? item.history : item.myth;
     const back = UI.el('button', { class: 'btn-ghost btn-small', text: '← All treasures', onclick: () => { AudioFX.play('click'); museumOpenId = null; renderMuseum(); } });
+    const textChildren = [
+      UI.el('div', { class: 'museum-tag', text: museumTab === 'history' ? 'Real History' : 'Ancestral Myth' }),
+      UI.el('h3', { text: item.name }),
+      UI.el('p', { text: text })
+    ];
+    if (item.video) {
+      textChildren.push(UI.el('button', {
+        class: 'btn-wood btn-small museum-watch-btn',
+        text: '▶ Click to Watch Video',
+        onclick: () => openMuseumVideo(item)
+      }));
+    }
     const wrap = UI.el('div', { class: 'museum-detail-body' }, [
       UI.el('div', { class: 'museum-detail-img' }, [UI.el('img', { src: item.img, alt: item.name })]),
-      UI.el('div', { class: 'museum-detail-text' }, [
-        UI.el('div', { class: 'museum-tag', text: museumTab === 'history' ? 'Real History' : 'Ancestral Myth' }),
-        UI.el('h3', { text: item.name }),
-        UI.el('p', { text: text })
-      ])
+      UI.el('div', { class: 'museum-detail-text' }, textChildren)
     ]);
     detail.appendChild(back);
     detail.appendChild(wrap);
@@ -761,6 +769,34 @@
     showModal('portal-modal');
   }
 
+  function openMuseumVideo(item) {
+    AudioFX.play('click');
+    const modal = $('museum-video-modal');
+    const player = $('museum-video-player');
+    const title = $('museum-video-title');
+    if (!modal || !player || !item || !item.video) return;
+    if (title) title.textContent = item.name;
+    AudioFX.setAmbience(null);
+    player.src = item.video;
+    player.muted = !!State.data.muted;
+    player.currentTime = 0;
+    showModal('museum-video-modal');
+    const p = player.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  }
+
+  function stopMuseumVideo() {
+    const player = $('museum-video-player');
+    if (player) {
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+    }
+    if (currentView === 'map-screen') {
+      AudioFX.setAmbience(CONTENT.ambience.map);
+    }
+  }
+
   /* ============================ Modals ============================ */
   function showModal(id) {
     $(id).classList.remove('hidden');
@@ -769,6 +805,9 @@
   }
   function closeModal(id) {
     $(id).classList.add('hidden');
+    if (id === 'museum-video-modal' || id === 'archive-modal') {
+      stopMuseumVideo();
+    }
   }
 
   /* ============================ Pause / Reset ============================ */

@@ -1039,6 +1039,37 @@ body.dialogue-open .act4 .rhythm-panel { opacity: 0; visibility: hidden; pointer
 .museum-tag { display: inline-block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink); background: var(--teal); padding: 2px 8px; border-radius: 4px; }
 .museum-detail-text h3 { color: var(--gold-bright); margin: 8px 0; font-size: 1.35rem; }
 .museum-detail-text p { line-height: 1.6; }
+.museum-watch-btn {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+#museum-video-modal {
+  z-index: 155;
+  background: rgba(5, 4, 2, 0.82);
+}
+.museum-video-card {
+  width: min(94vw, 820px);
+  animation: popIn 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.museum-video-frame {
+  position: relative;
+  width: 100%;
+  margin-top: 6px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid var(--gold);
+  background: #000;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75), 0 0 18px rgba(77, 243, 229, 0.18);
+}
+.museum-video-frame video {
+  display: block;
+  width: 100%;
+  max-height: 64vh;
+  object-fit: contain;
+  background: #000;
+}
 .museum-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 18px; }
 .museum-gallery figure { background: rgba(60, 40, 22, 0.5); border: 1px solid rgba(191, 160, 84, 0.5); border-radius: 8px; overflow: hidden; }
 .museum-gallery img { width: 100%; aspect-ratio: 572 / 600; object-fit: cover; object-position: center 30%; display: block; }

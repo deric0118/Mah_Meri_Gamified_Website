@@ -82,6 +82,7 @@
         p(G4 + 'game4_dance_2.mp4')
       ],
       music: p(G4 + 'carey.ogg'),
+      danceVideo: p('Essential/dance.mp4'),
       tuntung: [1, 2, 3].map((n) => p(G4 + 'tuntog_' + n + '.png'))
     }
   };

@@ -269,6 +269,7 @@
       },
       {
         id: 'jooh', act: 4, name: 'Tarian Jo\'oh', img: A.act4.bg,
+        video: A.act4.danceVideo,
         history: 'The Tarian Jo\'oh (Jungle Dance) and the Tarian Topeng (Mask Dance) bring the masks and woven headgear to life. Dancers move to the beat of bamboo stampers (tuntung), drums and gongs during celebrations such as Hari Moyang.',
         myth: 'During the dances, masked performers playfully interact with the community to invite the ancestral spirits to join the celebration.'
       }
