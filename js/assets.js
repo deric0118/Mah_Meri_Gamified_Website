@@ -77,6 +77,12 @@
     act4: {
       bg: p(G4 + 'tarian_jooh.jpg'),
       video: p('act4_background.mp4'),
+      videos: [
+        p(G4 + 'game4_dance_1.mp4'),
+        p(G4 + 'game4_dance_2.mp4')
+      ],
+      music: p(G4 + 'carey.ogg'),
+      danceVideo: p('Essential/dance.mp4'),
       tuntung: [1, 2, 3].map((n) => p(G4 + 'tuntog_' + n + '.png'))
     }
   };
