@@ -646,21 +646,146 @@ body.dialogue-open .act1 .tray-hint { opacity: 0; visibility: hidden; pointer-ev
   position: absolute; z-index: 6;
   left: 50%; bottom: 1.5%;
   transform: translateX(-50%);
-  width: 60%;
+  width: 66%;
   height: 16%;
   display: flex; align-items: center; gap: 3%;
-  padding: 2px 10px;
-  font-size: clamp(0.62rem, 1.2cqw, 0.88rem);
+  padding: 12px 18px;
+  font-size: clamp(1.3rem, 1.5cqw, 1.08rem);
 }
-.carve-note img { height: 100%; border-radius: 4px; border: 1px solid rgba(90,45,18,0.5); }
-.carve-note strong { color: #5a2d12; }
-.carve-note p { margin-top: 2px; line-height: 1.3; }
+.carve-note img {
+  height: 82px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 4px;
+  border: 1px solid rgba(90,45,18,0.5);
+  background: rgba(90, 45, 18, 0.08);
+}
+
+.carve-note > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+.carve-note strong { 
+  display: block; 
+  color: #5a2d12; 
+  font-size: 1.15em; 
+  margin-bottom: 3px; }
+
+.carve-note p { 
+  margin-top: 0; 
+  line-height: 1.22; }
+
 .carve-note.pop { animation: popIn 0.35s ease; }
+
+.carve-note-body {
+  flex: 1;
+  min-width: 0;
+}
+.carve-real-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.carve-real-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  filter: grayscale(0.6);
+}
+.mem-card.matched {
+  cursor: zoom-in;
+}
+.mem-card.matched:hover .mem-inner {
+  transform: rotateY(180deg) translateY(-4px);
+}
+
+/* Side-by-side Real Carving Lightbox */
+.real-carving-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 5, 3, 0.78);
+  backdrop-filter: blur(3px);
+  animation: fadeIn 0.25s ease;
+}
+.real-carving-card {
+  width: min(88%, 880px);
+  max-height: 86%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 30px;
+  text-align: center;
+  animation: popIn 0.3s ease;
+}
+.real-carving-header h3 {
+  color: #4a230e;
+  font-size: clamp(1.35rem, 2.5cqw, 1.85rem);
+  margin-top: 4px;
+}
+.real-tag {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: #5a2d12;
+  color: #fff3dc;
+  padding: 3px 10px;
+  border-radius: 4px;
+}
+.real-carving-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  width: 100%;
+}
+.real-carving-compare figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: rgba(90, 45, 18, 0.1);
+  border: 1px solid rgba(90, 45, 18, 0.35);
+  border-radius: 10px;
+  padding: 12px;
+}
+.real-carving-compare img {
+  height: 36cqh;
+  max-height: 310px;
+  width: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.real-carving-compare figcaption {
+  font-size: clamp(0.95rem, 1.5cqw, 1.15rem);
+  font-weight: bold;
+  color: #5a2d12;
+}
+.real-carving-desc {
+  font-size: clamp(1rem, 1.65cqw, 1.25rem);
+  line-height: 1.4;
+  color: var(--ink);
+  max-width: 92%;
+}
+.real-carving-card .btn-wood {
+  font-size: 1rem;
+  padding: 9px 20px;
+}
 
 .chisel-layout {
   position: absolute; z-index: 4;
   left: 6%; right: 6%; top: 20%; bottom: 4%;
-  display: flex; align-items: center; justify-content: center; gap: 5%;
+  display: flex; align-items: center; justify-content: flex-start;
+  padding-left: 16%;
+  gap: 2.5%;
 }
 .carving-wrap {
   position: relative;
@@ -690,16 +815,66 @@ body.dialogue-open .act1 .tray-hint { opacity: 0; visibility: hidden; pointer-ev
 @keyframes spiritBreath { from { scale: 0.95; } to { scale: 1.05; } }
 
 .folklore-panel {
-  width: 42%;
-  display: flex; flex-direction: column; justify-content: center; gap: 6px;
-  padding: 8px 14px;
-  font-size: clamp(0.66rem, 1.3cqw, 0.95rem);
+  width: 35%;
+  min-height: 65%;
+  display: flex; flex-direction: column; justify-content: center; gap: 10px;
+  padding: 20px 25px;
+  font-size: clamp(0.95rem, 1.55cqw, 1.22rem);
+  transition: filter 0.35s ease, transform 0.35s ease;
 }
-.folk-pct { font-weight: bold; color: #5a2d12; }
-.folk-text { line-height: 1.4; min-height: 4.2em; }
+.folklore-panel .panel-title {
+  font-size: 1.25em;
+  margin-bottom: 2px;
+}
+.folk-pct {
+  font-weight: bold;
+  color: #5a2d12;
+  font-size: 1.05em;
+}
+.folk-text {
+  line-height: 1.42;
+  min-height: 5.5em;
+}
 .folk-text.fade-in { animation: fadeIn 0.6s ease; }
-.folk-hint { opacity: 0.7; font-style: italic; }
+.folk-hint {
+  opacity: 0.8;
+  font-style: italic;
+  font-size: 0.92em;
+  line-height: 1.3;
+  margin-top: 2px;
+}
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.carving-canvas.locked {
+  cursor: not-allowed;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55)) brightness(0.88);
+}
+
+.folklore-panel.speaking {
+  animation: folkGlow 1.6s ease-in-out infinite alternate;
+}
+.folklore-panel.speaking .folk-hint {
+  opacity: 1;
+  font-style: normal;
+  font-weight: bold;
+  color: #5a2d12;
+}
+.folklore-panel.unlocked-flash {
+  animation: unlockPulse 0.65s ease;
+}
+
+@keyframes folkGlow {
+  from {
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 8px rgba(77, 243, 229, 0.45));
+  }
+  to {
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 22px rgba(77, 243, 229, 0.95));
+  }
+}
+@keyframes unlockPulse {
+  0% { filter: drop-shadow(0 0 24px rgba(230, 196, 106, 1)); }
+  100% { filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55)); }
+}
 
 /* ------------------------------ Act IV: Rhythm ------------------------------ */
 .act4 { background-size: cover; background-position: center; }
