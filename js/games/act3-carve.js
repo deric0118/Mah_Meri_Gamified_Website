@@ -215,7 +215,7 @@ window.Games[3] = (function () {
     });
 
     noteEl.appendChild(UI.el('img', { src: ASSETS.act3.cards[key], alt: '' }));
-    noteEl.appendChild(UI.el('div', {}, [UI.el('strong', { text: info.name }), UI.el('p', { text: info.note })]));
+    noteEl.appendChild(UI.el('div', { class: 'carve-note-body' }, [UI.el('strong', { text: info.name }), UI.el('p', { text: info.note })]));
     noteEl.appendChild(viewBtn);
 
     noteEl.classList.remove('hidden');

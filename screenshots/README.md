@@ -2,7 +2,7 @@
 
 This folder contains high-definition (1920x1080) captures of the **Spirit of the Mangroves (Mah Meri Gamified Website)**.
 
-_Last updated: 1 December 2026, after the Spirit Archive real-photo and Carving Motifs book update._
+_Last updated: 1 December 2026, after the phone-size layout fixes (Act III card note retaken)._
 
 ---
 

@@ -108,6 +108,8 @@ kbd {
   padding: 6px 10px;
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
 }
+/* Inside a game stage the woven border follows the stage height, so it stays slim on phones */
+.stage .straw-panel { --b: clamp(28px, 6cqh, 68px); }
 .panel-title { font-weight: bold; font-size: 1.05rem; color: #5a2d12; margin-bottom: 6px; }
 .panel-title small { font-weight: normal; font-size: 0.75em; opacity: 0.8; }
 .panel-title.light { color: var(--gold-bright); text-shadow: 0 2px 4px #000; text-align: center; }
@@ -690,18 +692,21 @@ body.dialogue-open .act1 .tray-hint { opacity: 0; visibility: hidden; pointer-ev
 .mem-card:not(.flipped):not(.matched):hover .mem-inner { transform: translateY(-4px); }
 .mem-card.matched .mem-front { border-color: var(--teal); box-shadow: 0 0 14px rgba(77, 243, 229, 0.75); }
 
+/* Every size here follows the stage (cq units), so the note fits on a phone as well as a monitor.
+   It sits in the strip under the card board (board ends at ~77% of the stage height). */
 .carve-note {
   position: absolute; z-index: 6;
   left: 50%; bottom: 1.5%;
   transform: translateX(-50%);
-  width: 66%;
-  height: 16%;
-  display: flex; align-items: center; gap: 3%;
-  padding: 12px 18px;
-  font-size: clamp(1.3rem, 1.5cqw, 1.08rem);
+  width: 72%;
+  height: 19.5cqh;
+  display: flex; align-items: center; gap: 2cqw;
+  padding: 0.6cqh 1.4cqw;
+  font-size: clamp(0.58rem, 1.5cqw, 1.08rem);
 }
 .carve-note img {
-  height: 82px;
+  height: 13cqh;
+  max-height: 100%;
   width: auto;
   object-fit: contain;
   flex-shrink: 0;
@@ -710,33 +715,34 @@ body.dialogue-open .act1 .tray-hint { opacity: 0; visibility: hidden; pointer-ev
   background: rgba(90, 45, 18, 0.08);
 }
 
-.carve-note > div {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-top: 2px;
+.carve-note-body {
+  flex: 1;
+  min-width: 0;
+  max-height: 100%;
+  overflow-y: auto; /* a long note scrolls inside the panel instead of spilling over the cards */
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(90, 45, 18, 0.5) transparent;
 }
 
-.carve-note strong { 
-  display: block; 
-  color: #5a2d12; 
-  font-size: 1.15em; 
-  margin-bottom: 3px; }
+.carve-note strong {
+  display: block;
+  color: #5a2d12;
+  font-size: 1.12em;
+  line-height: 1.15;
+  margin-bottom: 0.15em; }
 
-.carve-note p { 
-  margin-top: 0; 
+.carve-note p {
+  margin-top: 0;
   line-height: 1.22; }
 
 .carve-note.pop { animation: popIn 0.35s ease; }
 
-.carve-note-body {
-  flex: 1;
-  min-width: 0;
-}
 .carve-real-btn {
   flex-shrink: 0;
   white-space: nowrap;
 }
+.carve-note .carve-real-btn { font-size: clamp(0.62rem, 1.25cqw, 0.85rem); padding: 0.55em 1.1em; }
 .carve-real-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -765,6 +771,8 @@ body.dialogue-open .act1 .tray-hint { opacity: 0; visibility: hidden; pointer-ev
 .real-carving-card {
   width: min(88%, 880px);
   max-height: 86%;
+  overflow-y: auto; /* never cut off: scroll if the screen is too short */
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -828,6 +836,30 @@ body.dialogue-open .act1 .tray-hint { opacity: 0; visibility: hidden; pointer-ev
   padding: 9px 20px;
 }
 
+/* Short stages (landscape phones): pictures on the left, words on the right, below the HUD */
+@container (max-height: 560px) {
+  .real-carving-overlay { padding: 52px 3cqw 2cqh; }
+  .real-carving-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-areas: "compare header" "compare desc" "compare btn";
+    align-content: center; align-items: center;
+    column-gap: 3cqw; row-gap: 1.6cqh;
+    width: min(96%, 880px);
+    max-height: 100%;
+    padding: 1.5cqh 2cqw;
+  }
+  .real-carving-header { grid-area: header; }
+  .real-carving-header h3 { font-size: clamp(0.95rem, 2.6cqw, 1.5rem); margin-top: 2px; }
+  .real-tag { font-size: clamp(0.55rem, 1.2cqw, 0.8rem); padding: 2px 8px; }
+  .real-carving-compare { grid-area: compare; gap: 1.6cqw; }
+  .real-carving-compare figure { gap: 4px; padding: 1.2cqh 1cqw; }
+  .real-carving-compare img { height: 54cqh; max-height: none; }
+  .real-carving-compare figcaption { font-size: clamp(0.62rem, 1.4cqw, 1rem); }
+  .real-carving-desc { grid-area: desc; font-size: clamp(0.7rem, 1.7cqw, 1.1rem); max-width: none; }
+  .real-carving-card .btn-wood { grid-area: btn; justify-self: center; font-size: clamp(0.72rem, 1.5cqw, 1rem); padding: 7px 14px; }
+}
+
 .chisel-layout {
   position: absolute; z-index: 4;
   left: 6%; right: 6%; top: 20%; bottom: 4%;
@@ -865,9 +897,12 @@ body.dialogue-open .act1 .tray-hint { opacity: 0; visibility: hidden; pointer-ev
 .folklore-panel {
   width: 35%;
   min-height: 65%;
-  display: flex; flex-direction: column; justify-content: center; gap: 10px;
-  padding: 20px 25px;
-  font-size: clamp(0.95rem, 1.55cqw, 1.22rem);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex; flex-direction: column; justify-content: center; justify-content: safe center; gap: 1.2cqh;
+  padding: 2cqh 2cqw;
+  font-size: clamp(0.62rem, 1.55cqw, 1.22rem);
   transition: filter 0.35s ease, transform 0.35s ease;
 }
 .folklore-panel .panel-title {
@@ -1446,6 +1481,13 @@ body.dialogue-open .act4 .rhythm-panel { opacity: 0; visibility: hidden; pointer
   /* The map shrinks with the screen height, so the pins must too or they pile onto each other */
   .pin-marker { width: 46px; height: 46px; font-size: 1.35rem; border-width: 2.5px; }
   .pin-label { font-size: 0.72rem; padding: 3px 8px; margin-top: 5px; }
+  /* Spirit Archive on landscape phones: pictures fit the screen, the carving book grows
+     with its content so the whole panel scrolls as one (no box-in-a-box scrolling) */
+  .museum-thumb { height: 120px; }
+  .museum-detail-img img { max-height: calc(var(--app-h) - 150px); }
+  .carving-fig img { height: calc(var(--app-h) - 170px); min-height: 150px; }
+  .carving-detail-imgs.stacked .carving-fig img { max-height: calc(var(--app-h) - 170px); }
+  .museum-video-frame video { max-height: calc(var(--app-h) - 130px); }
 }
 
 /* Tall windows (e.g. a narrow desktop window): show the whole map instead of cropping it.
@@ -1580,3 +1622,26 @@ body.dialogue-open .act4 .rhythm-panel { opacity: 0; visibility: hidden; pointer
 /* Index labels: fixed height and no bold on select, so choosing a card never resizes the grid */
 .book-thumb span { height: 2.5em; min-height: 0; overflow: hidden; justify-content: center; }
 .book-thumb.active span { font-weight: normal; text-decoration: underline; text-decoration-color: rgba(123, 58, 36, 0.6); text-underline-offset: 2px; }
+/* Landscape phones: the carving book grows with its content so the whole Archive panel
+   scrolls as one (no box-in-a-box scrolling). Kept last so it wins over the fixed book frame. */
+@media (max-height: 520px) {
+  .carving-book { height: auto; margin: 12px 8px 24px; }
+  .book-index, .book-story { overflow: visible; }
+  .book-page { padding: 16px 18px 14px; }
+  .book-title, .book-entry-title { font-size: 1.1rem; }
+  .book-rule { margin: 4px auto 8px; }
+  .book-figs { height: auto; margin-bottom: 10px; }
+  .book-figs img { height: 170px; }
+  .book-index { gap: 8px; }
+}
+/* Act IV start panel on short stages: stay below the Harmony bar */
+@container (max-height: 440px) {
+  .rhythm-panel { top: 62%; gap: 0.9cqh; padding: 2px 14px; width: 48%; }
+  .rhythm-panel .panel-title { font-size: 1.2em; }
+  .rhythm-panel p { line-height: 1.3; }
+  .rhythm-panel .btn-wood { font-size: 0.85rem; padding: 6px 18px; }
+}
+/* Phones have no keyboard: the A / S / D keys only add height there */
+@media (hover: none) and (pointer: coarse) {
+  .rhythm-panel .key-row { display: none; }
+}
