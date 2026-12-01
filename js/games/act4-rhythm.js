@@ -255,7 +255,7 @@ window.Games[4] = (function () {
       music = new Audio(ASSETS.act4.music);
       music.loop = true;
       music.volume = MUSIC_VOL;
-      music.muted = !!AudioFX.muted;
+      music.muted = false; // AudioFX silences it while the game is muted
       musicFading = false;
       music.play().catch(() => {});
     } catch (e) { /* ignore */ }

@@ -273,3 +273,13 @@ The in-game **Support the Artisans** portal connects visitors directly to MMCV c
 
 Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for details.
 All cultural motifs, stories, and photographs are showcased with respect and reverence to the heritage of the Mah Meri people of Pulau Carey.
+
+### Photo credits (Spirit Archive real photos)
+
+- Moyang Harimau Berantai: our own photo from the Mah Meri Cultural Village visit.
+- Tarian Jo'oh: [Mayin Jo'oh Mah Meri Masked Dance by Tompoq Topoh](https://commons.wikimedia.org/wiki/File:Mayin_Jo%E2%80%99oh_Mah_Meri_Masked_Dance_by_Tompoq_Topoh_13.jpg), Qhairy, CC0 (Wikimedia Commons)
+- Moyang: masked dancer photo supplied by the team (add the photographer's credit here).
+- Sungu Basket: woven basket photo supplied by the team (add the photographer's credit here).
+- Pandanus: [Mengkuang leaf](https://commons.wikimedia.org/wiki/File:Mengkuang_leaf.jpg), Surat Layang, CC BY-SA 4.0 (Wikimedia Commons)
+- Nyireh Batu: [Xylocarpus moluccensis](https://commons.wikimedia.org/wiki/File:Xylocarpus-moluccensis-SF23250-05.jpg), Steve Fitzgerald, CC BY-SA 4.0 (Wikimedia Commons)
+- Tempok: [Tempok Daun Nipah Mah Meri](https://commons.wikimedia.org/wiki/File:Tempok_Daun_Nipah_Mah_Meri.jpg), Ahmad Ali Karim, CC0 (Wikimedia Commons)

@@ -187,42 +187,50 @@
     // In-game notes for each carving card. verify (Member 3)
     cards: {
       fish:     { name: 'Ikan (Fish)',
-                  realName: 'Moyang Ikan Tembakul',         
+                  realName: 'Moyang Ikan Tembakul',
+                  story: "This figure honors the mudskipper (ikan tembakul), an iconic creature of the intertidal mudflats that walks and leaps between land and sea. In Mah Meri animism, where every living creature possesses a soul, the sculpture serves as a physical vessel to appease coastal spirits (Moyang) and maintain harmony with nature. Rooted in cautionary lore, it warns against disrespecting or mocking wildlife to avoid provoking an angry spirit (badi). Above all, it stands as an enduring tribute to the fragile mangrove ecosystem and the sacred balance governing the community's survival.",         
                   note: 'The Mah Meri are also called Orang Laut, "people of the sea". Sea creatures appear often in their carvings.', 
                   audio: 'assets/audio/act3/act3_fish.mp3',
                   realImg: 'assets/images/Game 3 Card Match Carving/real_images/fish_real.jpg'},
       frogs:    { name: 'Katak (Frogs)',       
-                  realName: 'Moyang Katak Kala',         
+                  realName: 'Moyang Katak Kala',
+                  story: "Carved as a guardian spirit of the mangrove wetlands, this sculpture reflects the Mah Meri belief that every creature in the ecosystem plays a vital role in keeping nature in balance. Through its watchful form, it reminds players to respect the rhythms of the tide, the swamp, and the unseen forces that shape Pulau Carey. Every curve in the wood carries ancestral memory, turning local folklore into a living guide for the journey ahead.",         
                   note: 'Creatures of the swamp and the rain. Carvings honour the spirits of the animals that share the mangrove.', 
                   audio: 'assets/audio/act3/act3_frogs.mp3',
                   realImg: 'assets/images/Game 3 Card Match Carving/real_images/frogs_real.jpg'},
       lintah:   { name: 'Lintah (Leech)',      
-                  realName: 'Moyang Lintah',         
+                  realName: 'Moyang Lintah',
+                  story: "Traced back to Moyang Melur’s legend, this spirit embodies the paradox between the sting of a swamp parasite and the healing practice of drawing out bad blood. Carved from dense nyireh batu hardwood based on carvers' visions, the sculpture acts as a sacred vessel during traditional healing ceremonies to appease the spirit. Through this woodcraft, the Mah Meri transform a painful pest into a revered symbol of physical and spiritual restoration.",         
                   note: 'Even the smallest wetland creatures have a place in Mah Meri carving, because every living thing has a soul.', 
                   audio: 'assets/audio/act3/act3_lintah.mp3',
                   realImg: 'assets/images/Game 3 Card Match Carving/real_images/lintah_real.jpg'},
       man:      { name: 'Human Figure',        
                   realName: 'Moyang Puting Beliung',
+                  story: "Carved by the Mah Meri of Carey Island, Moyang Puting Beliung embodies the raw, sweeping force of whirlwinds, sudden gusts, and coastal waterspouts experienced along the sea and mangroves. In Mah Meri tradition, sculptures like this act as respectful vessels to appease powerful nature spirits rather than idols of worship, helping keep the settlement and seafarers safe from severe weather. Carvers often shape the spirit's form and expression from visions and dreams shared by elders and pawang. Through its dynamic presence, the carving captures the respect and caution required when living alongside nature's untamed forces.",
                   note: 'Many carvings show people and ancestors, keeping the memory of the Moyang alive.', 
                   audio: 'assets/audio/act3/act3_man.mp3',
                   realImg: 'assets/images/Game 3 Card Match Carving/real_images/man_real.jpg'},
       mask:     { name: 'Topeng (Mask)',       
                   realName: 'Topeng Moyang',
+                  story: "Carved from indigenous wood by the Mah Meri of Pulau Carey, this traditional ancestral mask blends distinctive spiritual features—most notably a bulbous nose, furrowed brow, and elongated chin. Depending on the carver's interpretation, it evokes either Moyang Bajus, the forest spirit known for his prominent nose and aversion to rain, or Moyang Tok Naning, the revered elder guardian. Worn during sacred jo'oh and sewang healing dances, it channels ancestral presence to ward off misfortune, illnesses, and evil spirits. Whether representing playful myth or solemn guardianship, the carving captures the deep bond between the Mah Meri people, their folklore, and the spiritual world.",
                   note: 'Spirit masks come alive in the Tarian Topeng (Mask Dance), when performers invite ancestral spirits to the celebration.', 
                   audio: 'assets/audio/act3/act3_mask.mp3',
                   realImg: 'assets/images/Game 3 Card Match Carving/real_images/mask_real.jpg'},
       skeleton: { name: 'Skeleton Figure',
-                  realName: 'Moyang Kala',     
+                  realName: 'Moyang Kala',
+                  story: "Embodying the spirit of twilight (senjakala), Moyang Kala marks the mysterious threshold when day fades to night and the spiritual world draws close to human settlements. Carved from dense nyireh batu hardwood, its ribbed, skeletal patterns and hanging forms evoke the shifting shadows of the evening mangrove forest. In village lore, the figure serves as a cautionary guardian reminding everyone to return home before dusk to avoid spiritual disturbances or illness. Worn during sacred jo'oh masked dances, the carving bridges the seen and unseen realms, preserving harmony and mutual respect between the living and the spirit world.",     
                   note: 'A reminder of the ancestors who have passed on, honoured each year on Hari Moyang.', 
                   audio: 'assets/audio/act3/act3_skeleton.mp3',
                   realImg: 'assets/images/Game 3 Card Match Carving/real_images/skeleton_real.jpg'},
       snake:    { name: 'Ular (Snake)',
-                  realName: 'Moyang Sauh',        
+                  realName: 'Moyang Sauh',
+                  story: "Revered by the coastal Mah Meri of Pulau Carey as the \"Anchor Spirit,\" this guardian watches over fishermen venturing into treacherous waters. Believed to ensure safe voyages and prevent boat anchors (sauh) from lodging in the seabed, the spirit embodies divine protection at sea. In traditional wood carvings and masks, Moyang Sauh comes to life as a fierce yet intricate marine creature resembling a mystical fish or sea dragon.",        
                   note: 'Snakes live among the mangrove roots and appear in many spirit stories of the forest.', 
                   audio: 'assets/audio/act3/act3_snake.mp3',
                   realImg: 'assets/images/Game 3 Card Match Carving/real_images/snake_real.jpg'},
       shell:    { name: 'Siput (Sea Shell)',   
                   realName: 'Moyang Siput',
+                  story: "Carved to honor the marine spirits of the coastal mudflats, this sculpture serves as a physical vessel ensuring safe passage and protection for the Mah Meri when foraging along the shores. It embodies the practice of mindful harvesting—taking only what is needed and showing gratitude to maintain ecological harmony. Prominent in oral folklore such as the tale of the snail outsmarting the proud eagle, the snail teaches enduring lessons in humility, cooperation, and the strength of smaller creatures. Often modeled after spiny species like the siput duri, its sharp shell symbolizes natural armor, resilience, and a shield against misfortune.",
                   note: 'A spiky shell from the shore: a symbol of the coastal life of the Mah Meri.', 
                   audio: 'assets/audio/act3/act3_shell.mp3',
                   realImg: 'assets/images/Game 3 Card Match Carving/real_images/shell_real.jpg'}
@@ -271,33 +279,42 @@
     museum: [
       {
         id: 'moyang', act: 0, name: 'Moyang: The Ancestral Spirits', img: A.moyang.stand,
+        realImg: 'assets/images/Spirit Archive real photos/moyang_dancer.jpg', realCaption: 'Moyang masked dancer',
         history: 'The Mah Meri ("People of the Forest") are an Orang Asli people of the Senoi group. Their ancestors are linked to early Austro-Asiatic migrants who brought agriculture to the Malay Peninsula. Today most Mah Meri live in five villages on Pulau Carey, Selangor. Because they have long been coastal fishermen, they are also called Orang Laut, "people of the sea".',
         myth: 'The Mah Meri practise animism: forests, seas and every natural element possess souls. Ancestral spirits, the Moyang, are honoured every year on Hari Moyang (Ancestor\'s Day), when communities pray with shamans for blessings.'
       },
       {
         id: 'pandanus', act: 1, name: 'Pandanus Leaves', img: A.act1.leaves[0],
+        realImg: 'assets/images/Spirit Archive real photos/pandanus_leaf.jpg', realCaption: 'Mengkuang leaf',
+        realCredit: { text: 'Photo: Surat Layang · CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Mengkuang_leaf.jpg' },
         history: 'Pandanus and mengkuang leaves, together with nipah palm, are gathered from the forest and the coast. The leaves are softened, dried, split into strips and often dyed before weaving into mats, baskets and ceremonial headgear.',
         myth: 'Because plants are believed to have souls, gatherers take only what they need from the forest. It is a quiet agreement between people and nature.'
       },
       {
         id: 'nyireh', act: 1, name: 'Nyireh Batu Wood', img: A.act1.wood[0],
+        realImg: 'assets/images/Spirit Archive real photos/nyireh_real.jpg', realCaption: 'Nyireh batu tree',
+        realCredit: { text: 'Photo: Steve Fitzgerald · CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Xylocarpus-moluccensis-SF23250-05.jpg' },
         history: 'Nyireh Batu is a dense, reddish hardwood from the mangrove forests. Its strength and fine grain make it the traditional timber for Mah Meri masks and statues.',
         myth: 'Carvers say the spirit already lives inside the wood. Choosing the right piece of Nyireh Batu is the first step in meeting that spirit.'
       },
       {
         id: 'tempok', act: 2, name: 'Tempok & Kelarai Weave', img: A.act2.tempok,
+        realImg: 'assets/images/Spirit Archive real photos/tempok_real.jpg', realCaption: 'Mah Meri tempok',
+        realCredit: { text: 'Photo: Ahmad Ali Karim · CC0', url: 'https://commons.wikimedia.org/wiki/File:Tempok_Daun_Nipah_Mah_Meri.jpg' },
         history: 'The tempok is a traditional, origami-like woven headgear worn during rituals. Its folded pandanus strips form kelarai: geometric motifs made by interlacing natural and dyed strips.',
         myth: 'Kelarai patterns carry meaning: some welcome guests and ancestral spirits, others protect the harvest. Wearing the tempok guards the dancer\'s spirit during ceremonies.'
       },
       {
         id: 'sungu', act: 2, name: 'Sungu Basket', img: A.act2.sungu,
+        realImg: 'assets/images/Spirit Archive real photos/sungu_real.jpg', realCaption: 'Mah Meri woven basket',
         history: 'The sungu is a distinctive Mah Meri basket woven with thorn-like points. Traditionally it held and protected rice seeds.',
         myth: 'Its thorns are said to guard the seeds, and the offerings placed inside, from harm until the next harvest.'
       },
       {
         id: 'harimau', act: 3, name: 'Moyang Harimau Berantai', img: A.act3.carving,
+        realImg: 'assets/images/Spirit Archive real photos/harimau_real.jpg', realCaption: 'Harimau Berantai statue',
         history: 'Mah Meri woodcarving is internationally renowned and recognised by UNESCO. Master carvers shape hardwoods and softwoods into expressive masks and statues of deities, flora, fauna and spirits, which are used in prayer rituals and storytelling.',
-        myth: 'The Chained Tiger Spirit is one of the best-known Mah Meri carvings. Its chain binds a fierce power so that it protects the community. (verify: Member 3)'
+        myth: "Carved to honor a tiger left to die in a wild boar trap, this spirit sculpture reflects the Mah Meri belief that any life taken must be replaced to keep balance with nature. Inspired by a dream and placed where the tiger fell, it turns a tragic fate into a symbol of rebirth and stewardship. The ball in its mouth represents the earth, while the carved rings evoke the continuity of life and hidden secrets within the wood itself."
       },
       {
         id: 'carvings', act: 3, name: 'Carving Motifs', img: A.act3.cards.mask, gallery: true,
@@ -306,6 +323,7 @@
       },
       {
         id: 'jooh', act: 4, name: 'Tarian Jo\'oh', img: A.act4.bg,
+        realImg: 'assets/images/Spirit Archive real photos/jooh_dancers.jpg', realCaption: "Jo'oh dancers", stackImgs: true,
         video: A.act4.danceVideo,
         history: 'The Tarian Jo\'oh (Jungle Dance) and the Tarian Topeng (Mask Dance) bring the masks and woven headgear to life. Dancers move to the beat of bamboo stampers (tuntung), drums and gongs during celebrations such as Hari Moyang.',
         myth: 'During the dances, masked performers playfully interact with the community to invite the ancestral spirits to join the celebration.'

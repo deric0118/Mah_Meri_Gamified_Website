@@ -427,10 +427,47 @@
     music.bus = null;
   }
 
+  /* ---------- global mute for every <audio>/<video>/new Audio() ----------
+     Voiceovers, narration, cutscene audio, act music and videos are plain media
+     elements created all over the code. Hook play() so every element that ever
+     plays is known here, then the Sound toggle can silence (and later restore)
+     all of them at once, including ones already playing. */
+  const media = new Set();              // elements that have played
+  const priorMuted = new WeakMap();     // element -> its own muted state before we forced it
+
+  function silence(el) {
+    if (!priorMuted.has(el)) priorMuted.set(el, el.muted);
+    el.muted = true;
+  }
+  function restore(el) {
+    if (!priorMuted.has(el)) return;
+    el.muted = priorMuted.get(el);
+    priorMuted.delete(el);
+  }
+  function pruneMedia() {
+    media.forEach((el) => {
+      if (!el.isConnected && (el.ended || el.paused)) { media.delete(el); priorMuted.delete(el); }
+    });
+  }
+
+  if (window.HTMLMediaElement) {
+    const origPlay = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (media.size > 40) pruneMedia();
+      media.add(this);
+      if (muted) silence(this);
+      return origPlay.apply(this, arguments);
+    };
+  }
+
   function setMuted(b) {
     muted = !!b;
     if (master) master.gain.setTargetAtTime(muted ? 0 : 0.9, now(), 0.05);
     if (music.el) music.el.volume = muted ? 0 : FILE_MUSIC_VOL;
+    pruneMedia();
+    const all = new Set(media);
+    document.querySelectorAll('audio, video').forEach((el) => all.add(el));
+    all.forEach((el) => (muted ? silence(el) : restore(el)));
   }
 
   window.AudioFX = {

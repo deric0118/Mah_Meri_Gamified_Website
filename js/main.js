@@ -9,6 +9,7 @@
   let activeGame = null;
   let museumTab = 'history';
   let museumOpenId = null;
+  let museumCarvingKey = null; // selected carving inside the Carving Motifs gallery
   // play() rejects with AbortError when pause() interrupts it (e.g. the rotate notice); that is not a failure.
   const isAbort = (e) => !!e && e.name === 'AbortError';
 
@@ -653,6 +654,7 @@
   function openArchive() {
     AudioFX.play('click');
     museumOpenId = null;
+    museumCarvingKey = null;
     renderMuseum();
     showModal('archive-modal');
   }
@@ -667,6 +669,8 @@
 
     document.querySelectorAll('.museum-tabs .tab').forEach((b) =>
       b.classList.toggle('active', b.dataset.tab === museumTab));
+    // Tabs only matter once a treasure is open; hide them on the grid.
+    document.querySelector('#archive-modal .museum-tabs').classList.toggle('hidden', !museumOpenId || museumOpenId === 'carvings');
 
     if (museumOpenId) {
       grid.classList.add('hidden');
@@ -701,11 +705,82 @@
     });
   }
 
+  function scrollMuseumTop() {
+    const sc = document.querySelector('#archive-modal .modal-scroll-inner');
+    if (sc) sc.scrollTop = 0;
+  }
+
+  // Step to the previous (-1) or next (+1) carving, wrapping around the list.
+  function stepCarving(dir) {
+    const keys = Object.keys(CONTENT.cards);
+    const i = keys.indexOf(museumCarvingKey);
+    if (i < 0) return;
+    AudioFX.play('flip');
+    museumCarvingKey = keys[(i + dir + keys.length) % keys.length];
+    renderMuseum();
+  }
+
+  // Carving Motifs as an open book: index of carvings on the left page,
+  // the selected carving's entry on the right page with back / forth buttons.
+  function renderCarvingBook(item) {
+    const detail = $('museum-detail');
+    const keys = Object.keys(CONTENT.cards);
+    if (!CONTENT.cards[museumCarvingKey]) museumCarvingKey = keys[0];
+    const key = museumCarvingKey;
+    const c = CONTENT.cards[key];
+    const title = c.realName || c.name;
+    const back = UI.el('button', { class: 'btn-ghost btn-small', text: '← All treasures', onclick: () => { AudioFX.play('click'); museumOpenId = null; museumCarvingKey = null; renderMuseum(); } });
+
+    const index = UI.el('div', { class: 'book-index' }, keys.map((k) => {
+      const ck = CONTENT.cards[k];
+      return UI.el('button', {
+        class: 'book-thumb' + (k === key ? ' active' : ''),
+        'aria-label': ck.realName || ck.name,
+        'aria-pressed': k === key ? 'true' : 'false',
+        onclick: () => { if (k === key) return; AudioFX.play('flip'); museumCarvingKey = k; renderMuseum(); }
+      }, [
+        UI.el('img', { src: ASSETS.act3.cards[k], alt: '' }),
+        UI.el('span', { text: ck.realName || ck.name })
+      ]);
+    }));
+    const left = UI.el('div', { class: 'book-page book-left' }, [
+      UI.el('h3', { class: 'book-title', text: item.name }),
+      UI.el('p', { class: 'book-hint', text: 'Choose a carving to read its story' }),
+      UI.el('div', { class: 'book-rule' }),
+      index,
+      UI.el('p', { class: 'book-folio', text: 'The Spirit Archive' })
+    ]);
+
+    const figs = [UI.el('figure', {}, [
+      UI.el('img', { src: ASSETS.act3.cards[key], alt: title + ' illustration' }),
+      UI.el('figcaption', { text: '2D illustration' })
+    ])];
+    if (c.realImg) figs.push(UI.el('figure', {}, [
+      UI.el('img', { src: c.realImg, alt: 'Real Mah Meri carving of ' + title }),
+      UI.el('figcaption', { text: 'Real carving' })
+    ]));
+    const right = UI.el('div', { class: 'book-page book-right' }, [
+      UI.el('h3', { class: 'book-entry-title', text: title }),
+      UI.el('div', { class: 'book-rule' }),
+      UI.el('div', { class: 'book-figs' }, figs),
+      UI.el('p', { class: 'book-story', text: c.story || c.note }),
+      UI.el('div', { class: 'book-nav' }, [
+        UI.el('button', { class: 'book-nav-btn', 'aria-label': 'Previous carving', text: '‹', onclick: () => stepCarving(-1) }),
+        UI.el('span', { class: 'book-count', text: (keys.indexOf(key) + 1) + ' / ' + keys.length }),
+        UI.el('button', { class: 'book-nav-btn', 'aria-label': 'Next carving', text: '›', onclick: () => stepCarving(1) })
+      ])
+    ]);
+
+    detail.appendChild(back);
+    detail.appendChild(UI.el('div', { class: 'carving-book' }, [left, right]));
+  }
+
   function renderMuseumDetail(item) {
     const detail = $('museum-detail');
     detail.innerHTML = '';
+    if (item.gallery) { renderCarvingBook(item); return; }
     const text = museumTab === 'history' ? item.history : item.myth;
-    const back = UI.el('button', { class: 'btn-ghost btn-small', text: '← All treasures', onclick: () => { AudioFX.play('click'); museumOpenId = null; renderMuseum(); } });
+    const back = UI.el('button', { class: 'btn-ghost btn-small', text: '← All treasures', onclick: () => { AudioFX.play('click'); museumOpenId = null; museumCarvingKey = null; renderMuseum(); } });
     const textChildren = [
       UI.el('div', { class: 'museum-tag', text: museumTab === 'history' ? 'Real History' : 'Ancestral Myth' }),
       UI.el('h3', { text: item.name }),
@@ -718,24 +793,26 @@
         onclick: () => openMuseumVideo(item)
       }));
     }
-    const wrap = UI.el('div', { class: 'museum-detail-body' }, [
-      UI.el('div', { class: 'museum-detail-img' }, [UI.el('img', { src: item.img, alt: item.name })]),
+    // With a real photo, show the 2D art and the photo side by side (same layout as single carvings).
+    const imgCol = item.realImg
+      ? UI.el('div', { class: 'museum-detail-img carving-detail-imgs' + (item.stackImgs ? ' stacked' : '') }, [
+          UI.el('figure', { class: 'carving-fig' }, [
+            UI.el('img', { src: item.img, alt: item.name + ' illustration' }),
+            UI.el('figcaption', { text: '2D illustration' })
+          ]),
+          UI.el('figure', { class: 'carving-fig' }, [
+            // Credit kept as a hover tooltip only (CC BY photos still need attribution somewhere).
+            UI.el('img', { src: item.realImg, alt: item.realCaption || ('Real photo of ' + item.name), title: item.realCredit ? item.realCredit.text : null, loading: 'lazy' }),
+            UI.el('figcaption', { text: item.realCaption || 'Real photo' })
+          ])
+        ])
+      : UI.el('div', { class: 'museum-detail-img' }, [UI.el('img', { src: item.img, alt: item.name })]);
+    const wrap = UI.el('div', { class: 'museum-detail-body' + (item.realImg ? ' carving-detail-body' : '') }, [
+      imgCol,
       UI.el('div', { class: 'museum-detail-text' }, textChildren)
     ]);
     detail.appendChild(back);
     detail.appendChild(wrap);
-
-    if (item.gallery) {
-      const g = UI.el('div', { class: 'museum-gallery' });
-      Object.keys(CONTENT.cards).forEach((k) => {
-        g.appendChild(UI.el('figure', {}, [
-          UI.el('img', { src: ASSETS.act3.cards[k], alt: CONTENT.cards[k].name, loading: 'lazy' }),
-          UI.el('figcaption', {}, [UI.el('strong', { text: CONTENT.cards[k].name }), UI.el('span', { text: CONTENT.cards[k].note })])
-        ]));
-      });
-      detail.appendChild(g);
-    }
-    detail.appendChild(UI.el('p', { class: 'museum-footnote', text: 'Photos of real Mah Meri artisans will be added by the content team.' }));
   }
 
   function switchMuseumTab(tab) {
@@ -778,7 +855,7 @@
     if (title) title.textContent = item.name;
     AudioFX.setAmbience(null);
     player.src = item.video;
-    player.muted = !!State.data.muted;
+    player.muted = false; // the global Sound toggle (AudioFX) silences it while muted
     player.currentTime = 0;
     showModal('museum-video-modal');
     const p = player.play();
@@ -891,7 +968,15 @@
   /* ============================ Boot ============================ */
   document.addEventListener('DOMContentLoaded', () => {
     State.load();
-    AudioFX.setMuted(State.data.muted);
+    // DEBUG: ?unlock=all marks every act complete and unlocks the whole archive (saved to localStorage).
+    if (new URLSearchParams(location.search).get('unlock') === 'all') {
+      State.data.seenPrologue = true;
+      for (let n = 1; n <= 4; n++) State.completeAct(n);
+    }
+    // Sound always starts ON when the website opens; muting only lasts for the current visit.
+    State.data.muted = false;
+    State.save();
+    AudioFX.setMuted(false);
     renderAudioBtn();
     initTitle();
 
@@ -921,6 +1006,13 @@
     unlockEvents.forEach((ev) => window.addEventListener(ev, unlockAudio, true));
 
     window.addEventListener('keydown', (e) => {
+      // Left/right arrows flip through carvings while one is open in the Spirit Archive.
+      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && museumCarvingKey &&
+          !$('archive-modal').classList.contains('hidden')) {
+        e.preventDefault();
+        stepCarving(e.key === 'ArrowLeft' ? -1 : 1);
+        return;
+      }
       if (e.key === 'Escape') {
         const open = Array.from(document.querySelectorAll('.modal')).filter((m) => !m.classList.contains('hidden'));
         if (open.length) { closeModal(open[open.length - 1].id); return; }
