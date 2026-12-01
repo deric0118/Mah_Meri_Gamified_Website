@@ -40,7 +40,7 @@ window.Games[4] = (function () {
 
     danceSources.forEach((src, idx) => {
       const v = UI.el('video', {
-        class: 'stage-bg', muted: true, playsinline: true, preload: 'auto', src: src,
+        class: 'stage-bg', muted: true, playsinline: true, preload: 'auto', src: Preload.src(src),
         style: {
           opacity: idx === 0 ? '1' : '0',
           zIndex: idx === 0 ? '1' : '0',
@@ -252,7 +252,7 @@ window.Games[4] = (function () {
     stopMusicImmediate();
     if (!ASSETS.act4 || !ASSETS.act4.music) return;
     try {
-      music = new Audio(ASSETS.act4.music);
+      music = new Audio(Preload.src(ASSETS.act4.music));
       music.loop = true;
       music.volume = MUSIC_VOL;
       music.muted = false; // AudioFX silences it while the game is muted

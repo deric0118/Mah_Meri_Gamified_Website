@@ -39,7 +39,7 @@ window.Games[2] = (function () {
     root = UI.el('div', { class: 'stage act2' });
     const video = UI.el('video', {
       class: 'stage-bg', autoplay: true, muted: true, loop: true, playsinline: true,
-      poster: ASSETS.act2.bg, src: ASSETS.act2.video
+      poster: ASSETS.act2.bg, src: Preload.src(ASSETS.act2.video)
     });
     video.muted = true;
     video.addEventListener('error', () => { video.removeAttribute('src'); video.load(); });

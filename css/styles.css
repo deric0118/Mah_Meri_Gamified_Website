@@ -185,7 +185,7 @@ kbd {
   object-position: center;
   z-index: 0;
   opacity: 0;
-  transition: opacity 1.8s ease-in-out;
+  transition: opacity 0.8s ease-in-out;
   transform: translateZ(0);
 }
 
@@ -200,8 +200,29 @@ kbd {
 
 #cutscene-video.fade-out, #cutscene-canvas.fade-out {
   opacity: 0;
-  transition: opacity 1.6s ease-in-out;
+  transition: opacity 0.7s ease-in-out;
 }
+
+/* Spinner shown only when a clip takes more than a moment to start */
+#cutscene-screen::before {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 42px; height: 42px;
+  margin: -21px 0 0 -21px;
+  border-radius: 50%;
+  border: 3px solid rgba(230, 196, 106, 0.25);
+  border-top-color: #e6c46a;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+#cutscene-screen.loading::before {
+  opacity: 1;
+  animation: cutsceneSpin 0.9s linear infinite;
+}
+@keyframes cutsceneSpin { to { transform: rotate(360deg); } }
 
 /* Game-style narration subtitles: outlined text over a soft cinematic shade,
    so they read on both the bright parchment and the dark night scenes. */

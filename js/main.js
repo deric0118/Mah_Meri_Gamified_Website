@@ -192,10 +192,28 @@
     const canvas = $('cutscene-canvas');
     const skipBtn = $('btn-skip-cutscene');
     const subEl = $('cutscene-subtitle');
+    const screenEl = $('cutscene-screen');
     if (!video) {
       if (onDone) onDone();
       return;
     }
+
+    // Fetch every clip + narration of this sequence now (first clip first), so the
+    // next video is already in memory when the current one ends.
+    const audioConfigs = (opts && opts.audio) ? opts.audio : [];
+    list.forEach((entry, i) => {
+      Preload.media(Array.isArray(entry) ? entry[0] : entry, true);
+      if (audioConfigs[i]) Preload.media(audioConfigs[i].file, true);
+    });
+
+    // Spinner only if a clip is genuinely slow to start (no flash on fast loads).
+    let loadingTimer = 0;
+    const setLoading = (on) => {
+      clearTimeout(loadingTimer);
+      if (!screenEl) return;
+      if (on) loadingTimer = setTimeout(() => screenEl.classList.add('loading'), 350);
+      else screenEl.classList.remove('loading');
+    };
 
     let curCue = -1;
     const setCue = (cueIdx) => {
@@ -218,7 +236,6 @@
     };
     // Bottom shade behind the subtitles, kept on for the whole video to avoid flicker
     const setSubtitleShade = (on) => {
-      const screenEl = $('cutscene-screen');
       if (screenEl) screenEl.classList.toggle('subtitles-on', !!on);
     };
 
@@ -233,6 +250,7 @@
     let finished = false;
     let rafId = 0;
     let currentVoiceover = null;
+    let voiceStarted = false; // narration waits for the clip's first frame so they stay in sync
 
     // Portrait phone: hold the video + narration behind the rotate notice, resume once sideways.
     let heldByRotate = false;
@@ -272,6 +290,7 @@
       if (skipBtn) skipBtn.onclick = null;
       clearSubtitle();
       setSubtitleShade(false);
+      setLoading(false);
 
       // BULLETPROOF STOP: Kills the audio completely when you click skip      
       if (currentVoiceover) {
@@ -308,6 +327,13 @@
 
     const handlePlaying = () => {
       if (finished) return;
+      setLoading(false);
+      if (currentVoiceover && !voiceStarted) {
+        voiceStarted = true;
+        if (!State.data.muted) {
+          currentVoiceover.play().catch((e) => console.log('Voiceover blocked by browser:', e));
+        }
+      }
       if (upscaler) {
         try { upscaler.draw(); } catch (e) { /* ignore */ }
       }
@@ -321,7 +347,7 @@
       if (finished || !video.duration || !isFinite(video.duration)) return;
       setCue(subtitleIndexAt(cueList[idx], video.currentTime, video.duration));
       if (keepLastFrame && idx === list.length - 1) return;
-      if (video.duration - video.currentTime <= 1.6) {
+      if (video.duration - video.currentTime <= 0.8) {
         displayEl.classList.add('fade-out');
       }
     };
@@ -352,28 +378,22 @@
       // Always keep cutscenes muted (audio will be added separately later)
       video.muted = true;
 
-      // NEW: DYNAMIC AUDIO CONFIGURATION
-      // Pulls the audio config dynamically depending on which video is playing
-      const audioConfigs = (opts && opts.audio) ? opts.audio : [];
-
-      // Check if there is an audio configuration for the current video index
+      // Narration for this clip (opts.audio[idx]); it starts in handlePlaying.
+      voiceStarted = false;
       if (audioConfigs[idx]) {
         const config = audioConfigs[idx];
-        currentVoiceover = new Audio(config.file);
-        
-        // Let JavaScript calculate the perfect speed mathematically
-        currentVoiceover.playbackRate = config.original / config.target; 
-        currentVoiceover.preservesPitch = true; 
-        
-        if (!State.data.muted) {
-          currentVoiceover.play().catch(e => console.log("Voiceover blocked by browser:", e));
-        }
+        currentVoiceover = new Audio(Preload.src(config.file));
+        currentVoiceover.preload = 'auto';
+        // Stretch the narration to fit the clip length
+        currentVoiceover.playbackRate = config.original / config.target;
+        currentVoiceover.preservesPitch = true;
       }
-      
 
       const entry = list[idx];
-      video.src = Array.isArray(entry) ? entry[altIdx] : entry;
+      const url = Array.isArray(entry) ? entry[altIdx] : entry;
+      video.src = Preload.src(url); // in-memory copy when preloaded, else streams
       video.load();
+      setLoading(true);
       const p = video.play();
       if (p && typeof p.catch === 'function') {
         p.catch((e) => { if (!isAbort(e)) handleError(); });
@@ -499,15 +519,21 @@
         updateHud();
         UI.toast('Tap the glowing Mangrove Swamp marker to begin.');
       });
-    }, { subtitles: openingSubs,
-      // ADD THIS: Your opening video audio mapping
-      audio: [
-        { file: 'assets/audio/opening_video/opening_video1.mp3', original: 16, target: 12 },
-        { file: 'assets/audio/opening_video/opening_video2.mp3', original: 11, target: 13 },
-        { file: 'assets/audio/opening_video/opening_video3.mp3', original: 12, target: 10 }
-      ] 
-    });
+    }, { subtitles: openingSubs, audio: OPENING_AUDIO });
   }
+
+  // Narration per cutscene clip; original/target seconds set the playback speed.
+  const OPENING_AUDIO = [
+    { file: 'assets/audio/opening_video/opening_video1.mp3', original: 16, target: 12 },
+    { file: 'assets/audio/opening_video/opening_video2.mp3', original: 11, target: 13 },
+    { file: 'assets/audio/opening_video/opening_video3.mp3', original: 12, target: 10 }
+  ];
+  const ACT_END_AUDIO = {
+    1: [{ file: 'assets/audio/actEnd/actEnd1.mp3', original: 10, target: 10 }],
+    2: [{ file: 'assets/audio/actEnd/actEnd2.mp3', original: 10, target: 10 }],
+    3: [{ file: 'assets/audio/actEnd/actEnd3.mp3', original: 7, target: 9 }],
+    4: [{ file: 'assets/audio/actEnd/actEnd4.mp3', original: 10, target: 10 }]
+  };
 
   function continueJourney() {
     closeModal('pause-modal');
@@ -523,6 +549,7 @@
     showView('map-screen');
     updatePins();
     AudioFX.setAmbience(CONTENT.ambience.map);
+    prefetchAct(State.nextAct()); // the player's next stop loads while they look at the map
   }
 
   function updatePins() {
@@ -555,6 +582,7 @@
       return;
     }
     AudioFX.play('click');
+    prefetchAct(n, true);
     const intro = CONTENT.dialogues['act' + n];
     if (SCENE_INTRO_ACTS.includes(n)) {
       launchMiniGame(n, intro);
@@ -570,6 +598,7 @@
   function launchMiniGame(n, intro) {
     const game = window.Games && window.Games[n];
     if (!game) { UI.toast('This act is not available yet.'); return; }
+    prefetchAct(n, true);
     unmountGame();
     showView('game-stage-screen');
     const host = $('game-container-inner');
@@ -579,6 +608,46 @@
     game.mount(host, { onComplete: () => completeAct(n) });
     // Moyang speaks over the scene; the games ignore input while a dialogue is open.
     if (intro) Dialogue.start(intro);
+  }
+
+  /* ============================ Preloading ============================ */
+  const dialogueAudio = (...keys) => keys
+    .flatMap((k) => CONTENT.dialogues[k] || [])
+    .map((line) => line.audio);
+
+  // Opening cutscenes + prologue: fetched while the title video plays.
+  function prefetchOpening() {
+    const cs = ASSETS.cutscenes.opening;
+    Preload.assets([
+      cs[0], OPENING_AUDIO[0].file,
+      cs[1], OPENING_AUDIO[1].file,
+      cs[2], OPENING_AUDIO[2].file,
+      ASSETS.moyang.speak, ASSETS.moyang.stand, ASSETS.map.image,
+      ...dialogueAudio('prologue')
+    ]);
+  }
+
+  // Everything act n needs, in the order the player meets it: scene, intro voice,
+  // game art, then the ending cutscene and outro.
+  function prefetchAct(n, urgent) {
+    if (!n || !ASSETS['act' + n]) return;
+    const a = ASSETS['act' + n];
+    const list = [];
+    if (n === 1) list.push(a.bg, a.video, ...dialogueAudio('act1'), ...a.leaves, ...a.wood);
+    if (n === 2) list.push(a.bg, a.video, ...dialogueAudio('act2'), a.tempok, a.sungu, ...dialogueAudio('act2_switch'));
+    if (n === 3) {
+      list.push(a.table, ...dialogueAudio('act3'), a.cardBack, ...Object.values(a.cards));
+      Object.values(CONTENT.cards).forEach((c) => list.push(c.audio));
+      list.push(a.carving, ...dialogueAudio('act3_chisel'), ...CONTENT.folklore.map((f) => f.audio));
+      Object.values(CONTENT.cards).forEach((c) => list.push(c.realImg));
+    }
+    if (n === 4) list.push(a.bg, ...a.videos, ...dialogueAudio('act4'), ...a.tuntung, a.music);
+    const end = ASSETS.cutscenes.actEnd[n];
+    if (end) list.push(end[0]);
+    if (ACT_END_AUDIO[n]) list.push(ACT_END_AUDIO[n][0].file);
+    list.push(...dialogueAudio(n === 4 ? 'ending' : 'act' + n + '_outro'));
+    list.push(...((CONTENT.rewards[n] && CONTENT.rewards[n].images) || []));
+    Preload.assets(list, urgent);
   }
 
   function unmountGame() {
@@ -598,12 +667,7 @@
     const endCutscene = window.ASSETS && ASSETS.cutscenes && ASSETS.cutscenes.actEnd && ASSETS.cutscenes.actEnd[n];
     const endSubs = CONTENT.cutsceneSubtitles && CONTENT.cutsceneSubtitles.actEnd && CONTENT.cutsceneSubtitles.actEnd[n];
 
-    const actEndAudio = {
-      1: [{ file: 'assets/audio/actEnd/actEnd1.mp3', original: 10, target: 10 }],
-      2: [{ file: 'assets/audio/actEnd/actEnd2.mp3', original: 10, target: 10 }],
-      3: [{ file: 'assets/audio/actEnd/actEnd3.mp3', original: 7, target: 9 }],
-      4: [{ file: 'assets/audio/actEnd/actEnd4.mp3', original: 10, target: 10 }]
-    };
+    const actEndAudio = ACT_END_AUDIO;
 
     const returnToMapAndOutro = () => {
       goMap();
@@ -979,6 +1043,19 @@
     AudioFX.setMuted(false);
     renderAudioBtn();
     initTitle();
+
+    // Start background downloads once the title video has enough data to play on its
+    // own (so it never competes with them), or after 3 s at the latest.
+    let warmed = false;
+    const warmUp = () => {
+      if (warmed) return;
+      warmed = true;
+      if (State.data.seenPrologue) { prefetchAct(State.nextAct()); prefetchOpening(); }
+      else { prefetchOpening(); prefetchAct(1); }
+    };
+    const tv = $('bg-video');
+    if (tv) tv.addEventListener('canplaythrough', warmUp, { once: true });
+    setTimeout(warmUp, 3000);
 
     for (let n = 1; n <= 4; n++) $('pin-act' + n).addEventListener('click', () => tryAct(n));
 

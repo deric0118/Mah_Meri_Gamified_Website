@@ -128,7 +128,21 @@ In this journey, players are guided by **Moyang Tok Naning**, an ancestral spiri
     </td>
     <td width="50%" align="center">
       <img src="screenshots/09_spirit_archive_history.png" alt="Spirit Archive Museum" width="100%" />
-      <p><i>The Spirit Archive: Curated oral history and verified ancestral myths</i></p>
+      <p><i>The Spirit Archive: all 8 restored treasures from the journey</i></p>
+    </td>
+  </tr>
+</table>
+
+### 4. Spirit Archive: Real Photos & Carving Book
+<table width="100%">
+  <tr>
+    <td width="50%" align="center">
+      <img src="screenshots/12_spirit_archive_carving_book.png" alt="Spirit Archive Carving Motifs Book" width="100%" />
+      <p><i>Carving Motifs book: each 2D card art beside the real Mah Meri carving and its story</i></p>
+    </td>
+    <td width="50%" align="center">
+      <img src="screenshots/10_spirit_archive_folklore.png" alt="Spirit Archive Ancestral Myth with Real Photo" width="100%" />
+      <p><i>Moyang Harimau Berantai: ancestral myth with our own photo from the cultural village</i></p>
     </td>
   </tr>
 </table>
@@ -151,11 +165,8 @@ In this journey, players are guided by **Moyang Tok Naning**, an ancestral spiri
 No installation required. Run directly from your terminal:
 
 ```bash
-# Python (Windows: py, macOS/Linux: python3)
-py -m http.server 8000
-# or Node
 # Windows
-python -m http.server 8000
+py -m http.server 8000
 
 # macOS / Linux
 python3 -m http.server 8000
@@ -164,23 +175,17 @@ Then navigate to **`http://localhost:8000`** in any modern web browser.
 
 ### Option 2: Node.js `npx serve`
 ```bash
-npx serve .
+npx serve . -l 8000
 ```
+Then open **`http://localhost:8000`**.
 
-Then open http://localhost:8000.
 > [!NOTE]
-> Running through a local HTTP server is recommended rather than opening `index.html` via `file://`, as the Act III wood carving engine inspects canvas pixel alpha buffers for progress milestones.
+> Opening `index.html` directly via `file://` also works, but a local HTTP server is recommended because the Act III wood carving engine reads canvas pixel data for its progress milestones.
 
-Opening `index.html` directly also works. Serving it over http is recommended, because the Act III carving progress uses canvas pixel data.
 ---
 
-### Testing shortcuts
-- `?screen=map`, `?screen=act1` … `?screen=act4`, `?screen=museum`, `?screen=portal` jump straight to a screen.
-- The ⟲ button in the top bar resets progress.
-- `App.launchMiniGame(3)` in the browser console opens an act.
 ## 🕹️ Controls & Navigation
 
-## Project structure
 | Screen / Act | Keyboard Shortcut | Mouse / Touch Gesture |
 | :--- | :--- | :--- |
 | **All Screens** | `Escape` to close modals | Click UI buttons / HUD controls |
@@ -199,6 +204,9 @@ Jump directly to any section using URL query parameters:
 - Act IV (Dance): `http://localhost:8000/?screen=act4`
 - Spirit Archive: `http://localhost:8000/?screen=museum`
 - Artisan Portal: `http://localhost:8000/?screen=portal`
+- Unlock everything (marks all acts complete): add `&unlock=all`, e.g. `http://localhost:8000/?screen=museum&unlock=all`
+
+Other testing helpers: the ⏸ button in the top bar → **Start a New Journey** resets progress, and `App.launchMiniGame(3)` in the browser console opens an act.
 
 ---
 
@@ -208,7 +216,6 @@ Jump directly to any section using URL query parameters:
 Mah_Meri_Gamified_Website/
 ├── slide/                      # SULAM proposal interactive presentation deck & assets
 ├── screenshots/                # 1080p high-resolution UI and in-action gameplay captures
-│   └── gameplay_action/        # Detailed captures of mini-games in mid-play
 ├── assets/                     # Core multimedia assets
 │   ├── cutscenes/              # Video cutscenes (intro & act endings)
 │   ├── audio/                  # Audio recordings and ambient sound
@@ -232,30 +239,11 @@ Mah_Meri_Gamified_Website/
 ├── index.html                  # Main application shell
 └── README.md                   # Project documentation
 ```
-index.html                 page shell: title, map, game stage, dialogue, museum, portal
-css/styles.css             all styling (earthy palette + teal/gold spirit UI)
-js/assets.js               every image/video path (keep exact .PNG/.png case for Linux hosting)
-js/content.js              all text: dialogue, folklore, card notes, museum entries, portal links
-js/state.js                progress + localStorage save
-js/audio.js                Web Audio synth SFX/ambience (map real mp3s via AudioFX.files)
-js/ui.js                   shared helpers (toast, floating text, particles, result panel)
-js/dialogue.js             Moyang typewriter dialogue
-js/display.js              phone full screen (landscape) + rotate notice (portrait)
-js/games/act1-gather.js    Act I
-js/games/act2-weave.js     Act II
-js/games/act3-carve.js     Act III
-js/games/act4-rhythm.js    Act IV
-js/main.js                 router, map, HUD, act flow, museum, portal
-```
 
-Each mini-game exposes `window.Games[n] = { mount(container, { onComplete }), unmount() }`.
+Each mini-game exposes `window.Games[n] = { mount(container, { onComplete }), unmount() }`. Keep the exact `.PNG` / `.png` case of image paths in `js/assets.js`, since Linux hosting is case-sensitive.
+
 ---
 
-## Content TODO (Member 3)
-- Verify the cultural accuracy of the lines marked "verify" in `js/content.js`.
-- Replace the search/maps links in the portal with official artisan, tour and NGO links.
-- Add photos of real Mah Meri artisans to the Spirit Archive.
-- Optional: drop recorded audio into `assets/audio/` and map it in `AudioFX.files`.
 ## 🤝 Community & SULAM Collaboration
 
 - **Institution:** Universiti Malaya (Faculty of Computer Science & Information Technology)
@@ -274,12 +262,3 @@ The in-game **Support the Artisans** portal connects visitors directly to MMCV c
 Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for details.
 All cultural motifs, stories, and photographs are showcased with respect and reverence to the heritage of the Mah Meri people of Pulau Carey.
 
-### Photo credits (Spirit Archive real photos)
-
-- Moyang Harimau Berantai: our own photo from the Mah Meri Cultural Village visit.
-- Tarian Jo'oh: [Mayin Jo'oh Mah Meri Masked Dance by Tompoq Topoh](https://commons.wikimedia.org/wiki/File:Mayin_Jo%E2%80%99oh_Mah_Meri_Masked_Dance_by_Tompoq_Topoh_13.jpg), Qhairy, CC0 (Wikimedia Commons)
-- Moyang: masked dancer photo supplied by the team (add the photographer's credit here).
-- Sungu Basket: woven basket photo supplied by the team (add the photographer's credit here).
-- Pandanus: [Mengkuang leaf](https://commons.wikimedia.org/wiki/File:Mengkuang_leaf.jpg), Surat Layang, CC BY-SA 4.0 (Wikimedia Commons)
-- Nyireh Batu: [Xylocarpus moluccensis](https://commons.wikimedia.org/wiki/File:Xylocarpus-moluccensis-SF23250-05.jpg), Steve Fitzgerald, CC BY-SA 4.0 (Wikimedia Commons)
-- Tempok: [Tempok Daun Nipah Mah Meri](https://commons.wikimedia.org/wiki/File:Tempok_Daun_Nipah_Mah_Meri.jpg), Ahmad Ali Karim, CC0 (Wikimedia Commons)

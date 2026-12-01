@@ -67,7 +67,7 @@
 
     if (line.audio && window.State && !window.State.data.muted) {
       // 1. Create the new audio and make it the active one
-      const audioObj = new Audio(line.audio);
+      const audioObj = new Audio(window.Preload ? Preload.src(line.audio) : line.audio);
       currentVoiceover = audioObj; 
 
       // 2. Ask the browser to play it (this creates a "Promise")

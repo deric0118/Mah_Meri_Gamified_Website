@@ -26,7 +26,7 @@ window.Games[1] = (function () {
 
     const video = UI.el('video', {
       class: 'stage-bg', autoplay: true, muted: true, loop: true, playsinline: true,
-      poster: ASSETS.act1.bg, src: ASSETS.act1.video
+      poster: ASSETS.act1.bg, src: Preload.src(ASSETS.act1.video)
     });
     video.muted = true;
     video.addEventListener('error', () => { video.removeAttribute('src'); video.load(); });

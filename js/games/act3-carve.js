@@ -45,7 +45,7 @@ window.Games[3] = (function () {
       return;
     }
 
-    const audio = new Audio(src);
+    const audio = new Audio(Preload.src(src));
     activeVoice = audio;
     voicePlaying = true;
     let settled = false;
