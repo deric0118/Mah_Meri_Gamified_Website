@@ -19,7 +19,7 @@ window.Games[4] = (function () {
   const KEY_LABELS = ['A', 'S', 'D'];
 
   let root, opts, timers, keyHandler, visHandler, raf;
-  let lanes, laneNotes, rings, harmonyFill, harmonyText, comboEl, timeEl, startPanel, fireGlow, borderFx;
+  let laneWrap, lanes, laneNotes, rings, harmonyFill, harmonyText, comboEl, timeEl, startPanel, fireGlow, borderFx;
   let chart, harmony, combo, bestCombo, running, won, t0, usingAudio, nextBeat, gainGood, gainPerfect, lastPulseBeat;
   let bgVideos, activeBgIdx, bgRolling, bgSwitching, bgFadeTimer;
   let music, musicFadeTimer, musicFading, MUSIC_VOL = 0.85;
@@ -97,17 +97,35 @@ window.Games[4] = (function () {
     ]));
 
     // Lanes
-    const laneWrap = UI.el('div', { class: 'lanes' });
+    laneWrap = UI.el('div', { class: 'lanes' });
     lanes = []; rings = []; laneNotes = [];
     for (let i = 0; i < 3; i++) {
       const notesBox = UI.el('div', { class: 'lane-notes' });
       const ring = UI.el('div', { class: 'hit-ring', style: { top: HIT_Y * 100 + '%' } }, [UI.el('span', { text: KEY_LABELS[i] })]);
       const lane = UI.el('div', { class: 'lane', 'data-lane': i }, [notesBox, ring]);
-      lane.addEventListener('pointerdown', (e) => { e.preventDefault(); press(i); });
       laneWrap.appendChild(lane);
       lanes.push(lane); rings.push(ring); laneNotes.push(notesBox);
     }
     root.appendChild(laneWrap);
+
+    // Unified pointerdown handler with getBoundingClientRect() coordinate scaling:
+    // covers the lanes, the gaps between lanes, and a small outer margin on phones so
+    // fast thumb taps align accurately and never get dropped or double-fired by click/touch.
+    const onStagePointerDown = (e) => {
+      if (!running || UI.isBlocked()) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target && e.target.closest('button, .rhythm-panel, .rhythm-top')) return;
+      const rect = laneWrap.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const padX = e.pointerType === 'mouse' ? 0 : rect.width * 0.22;
+      if (e.clientX < rect.left - padX || e.clientX > rect.right + padX) return;
+      if (e.clientY < rect.top || e.clientY > rect.bottom) return;
+      e.preventDefault();
+      const relX = (e.clientX - rect.left) / rect.width;
+      const laneIdx = Math.max(0, Math.min(2, Math.floor(relX * 3)));
+      press(laneIdx);
+    };
+    root.addEventListener('pointerdown', onStagePointerDown);
 
     // Start / retry panel
     startPanel = UI.el('div', { class: 'rhythm-panel straw-panel' });
@@ -388,7 +406,7 @@ window.Games[4] = (function () {
   }
 
   function press(lane) {
-    if (!running) return;
+    if (!running || UI.isBlocked()) return;
     const st = clock();
     AudioFX.play('tuntung', lane, 0.45);
     lanes[lane].classList.remove('flash'); void lanes[lane].offsetWidth; lanes[lane].classList.add('flash');
@@ -412,16 +430,20 @@ window.Games[4] = (function () {
       harmony = Math.min(100, harmony + gain);
       if (best.el) { const el = best.el; el.classList.add('hit'); setTimeout(() => el.remove(), 300); }
       rings[lane].classList.remove('hit'); void rings[lane].offsetWidth; rings[lane].classList.add('hit');
+      const pos = judgePosPct(lane);
       judge(lane, perfect ? 'Perfect!' : 'Good', perfect ? 'gold' : 'teal');
       triggerBorderFx(perfect ? 'perfect' : 'good');
+      UI.float(root, pos.x + '%', Math.max(18, pos.y - 9) + '%', '+' + Math.round(gain * 4) + ' Harmony', 'teal small rhythm-judge');
       const c = UI.centerIn(rings[lane], root);
-      UI.float(root, c.x, c.y - 50, '+' + Math.round(gain * 4) + ' Harmony', 'teal small');
       UI.burst(root, c.x, c.y, perfect ? 8 : 4, 'ember');
       if (harmony >= 100) win();
-    } else if (!best || bestDt > STRAY) {
-      // Stray press: small penalty so button-mashing does not work
-      harmony = Math.max(0, harmony - 0.6);
-      combo = 0;
+    } else {
+      if (!best || bestDt > STRAY) {
+        // Stray press: small penalty so button-mashing does not work
+        harmony = Math.max(0, harmony - 0.6);
+        combo = 0;
+      }
+      judge(lane, 'Miss', 'red');
       triggerBorderFx('miss');
     }
   }
@@ -467,9 +489,26 @@ window.Games[4] = (function () {
     }
   }
 
+  // Stage-relative percentage coordinates above the lane's hit ring so judgement
+  // pop-ups stay centered, visible above thumbs, and never clip off narrow screens.
+  function judgePosPct(lane) {
+    const fallbackX = 31 + (lane + 0.5) * (38 / 3);
+    if (!root || !rings || !rings[lane]) return { x: fallbackX, y: 66 };
+    const rr = root.getBoundingClientRect();
+    const gr = rings[lane].getBoundingClientRect();
+    if (!rr.width || !rr.height) return { x: fallbackX, y: 66 };
+    const xPct = ((gr.left - rr.left + gr.width / 2) / rr.width) * 100;
+    const ringTopPct = ((gr.top - rr.top) / rr.height) * 100;
+    return {
+      x: Math.max(12, Math.min(88, xPct)),
+      y: Math.max(24, Math.min(70, ringTopPct - 4))
+    };
+  }
+
   function judge(lane, text, cls) {
-    const c = UI.centerIn(rings[lane], root);
-    UI.float(root, c.x, c.y - 20, text, cls);
+    if (!root) return;
+    const pos = judgePosPct(lane);
+    UI.float(root, pos.x + '%', pos.y + '%', text, (cls || '') + ' rhythm-judge');
   }
 
   function updateHud(remaining) {

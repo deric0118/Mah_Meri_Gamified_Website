@@ -48,12 +48,12 @@
       toastTimer = setTimeout(() => t.classList.remove('show'), ms || 2800);
     },
 
-    /** Floating "+10 Harmony" style text at (x, y) px inside container. */
+    /** Floating "+10 Harmony" style text at (x, y) px (or CSS % string) inside container. */
     float(container, x, y, text, cls) {
       if (!container) return;
       const f = UI.el('div', { class: 'float-text ' + (cls || ''), text: text });
-      f.style.left = x + 'px';
-      f.style.top = y + 'px';
+      f.style.left = typeof x === 'number' ? x + 'px' : x;
+      f.style.top = typeof y === 'number' ? y + 'px' : y;
       container.appendChild(f);
       setTimeout(() => f.remove(), 1300);
     },

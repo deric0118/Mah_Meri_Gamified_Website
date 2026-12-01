@@ -471,23 +471,38 @@ kbd {
 
 /* Floating feedback text */
 .float-text {
-  position: absolute; z-index: 40;
-  transform: translate(-50%, -50%);
+  position: absolute; z-index: 60;
+  transform: translate3d(-50%, -50%, 0);
+  will-change: transform, opacity;
   font-weight: bold;
-  font-size: clamp(0.85rem, 2cqw, 1.3rem);
+  font-size: 1rem;
+  font-size: clamp(0.9rem, 2.2cqw, 1.35rem);
   white-space: nowrap;
   pointer-events: none;
-  text-shadow: 0 2px 4px #000, 0 0 10px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2px 4px #000, 0 0 10px rgba(0, 0, 0, 0.8);
   animation: floatUp 1.2s ease-out forwards;
+}
+.float-text.rhythm-judge {
+  z-index: 65;
+  font-size: 1.05rem;
+  font-size: clamp(0.95rem, 2.4cqw, 1.45rem);
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 5px #000, 0 0 12px rgba(0, 0, 0, 0.95);
 }
 .float-text.gold { color: var(--gold-bright); }
 .float-text.teal { color: var(--teal); }
 .float-text.red { color: #ff7b65; }
-.float-text.small { font-size: clamp(0.7rem, 1.4cqw, 0.95rem); }
+.float-text.small { font-size: 0.8rem; font-size: clamp(0.72rem, 1.4cqw, 0.95rem); }
 @keyframes floatUp {
-  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.8); }
-  15% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
-  100% { opacity: 0; transform: translate(-50%, -180%) scale(1); }
+  0% { opacity: 0; transform: translate3d(-50%, -25%, 0) scale(0.85); }
+  15% { opacity: 1; transform: translate3d(-50%, -50%, 0) scale(1.1); }
+  75% { opacity: 1; transform: translate3d(-50%, -150%, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(-50%, -200%, 0) scale(1); }
+}
+@keyframes floatFade {
+  0% { opacity: 1; transform: translate3d(-50%, -50%, 0); }
+  70% { opacity: 1; transform: translate3d(-50%, -50%, 0); }
+  100% { opacity: 0; transform: translate3d(-50%, -50%, 0); }
 }
 
 /* Particles */
@@ -960,7 +975,15 @@ body.dialogue-open .act1 .tray-hint { opacity: 0; visibility: hidden; pointer-ev
 }
 
 /* ------------------------------ Act IV: Rhythm ------------------------------ */
-.act4 { background-size: cover; background-position: center; }
+.act4 {
+  background-size: cover;
+  background-position: center;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
 .fire-glow {
   position: absolute; inset: 0; pointer-events: none; z-index: 1;
   background: radial-gradient(ellipse at 50% 45%, rgba(255, 140, 40, 0.35), transparent 45%);
@@ -979,12 +1002,19 @@ body.dialogue-open .act1 .tray-hint { opacity: 0; visibility: hidden; pointer-ev
   left: 50%; top: 0; bottom: 0; width: 38%;
   transform: translateX(-50%);
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 2%;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .lane {
   position: relative;
   border-left: 1px solid rgba(230, 196, 106, 0.25);
   border-right: 1px solid rgba(230, 196, 106, 0.25);
   touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   cursor: pointer;
 }
 .lane.flash { animation: laneFlash 0.25s ease-out; }
@@ -1498,6 +1528,11 @@ body.dialogue-open .act4 .rhythm-panel { opacity: 0; visibility: hidden; pointer
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  /* Keep gameplay judgement pop-ups ("Miss", "Good", "Perfect!") and edge rays visible without motion */
+  .float-text { animation-name: floatFade !important; animation-duration: 0.9s !important; }
+  .rhythm-border-fx.fx-miss::before,
+  .rhythm-border-fx.fx-good::before,
+  .rhythm-border-fx.fx-perfect::before { animation-duration: 0.35s !important; }
 }
 .museum-gallery-title { color: var(--gold-bright); margin: 14px 0 0; font-size: 1.35rem; }
 .carving-fig figcaption span { display: block; }
