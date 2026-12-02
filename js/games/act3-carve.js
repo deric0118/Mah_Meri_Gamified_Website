@@ -22,13 +22,15 @@ window.Games[3] = (function () {
   let canvas, cctx, maskIdx, drawing, last, dirty, folkStage, pctEl, fillEl, folkEl, hintEl, panelEl, chiselTimer, raf, lastSound, strokes, wrap, finished;
   let folkAudioPlaying = false; // Blocks chiseling while Moyang speaks
 
+  let activePointerId = null;
+
   function stopVoice() {
     clearTimeout(voiceFallbackTimer);
+    voiceFallbackTimer = null;
     if (activeVoice) {
       activeVoice.onended = null;
       activeVoice.onerror = null;
       activeVoice.onloadedmetadata = null;
-      activeVoice.muted = true;
       activeVoice.pause();
       activeVoice.removeAttribute('src');
       activeVoice.load();
@@ -45,7 +47,16 @@ window.Games[3] = (function () {
       return;
     }
 
-    const audio = new Audio(Preload.src(src));
+    const audio = (window.AudioFX && AudioFX.getNarrationEl) ? AudioFX.getNarrationEl() : new Audio();
+    audio.onended = null;
+    audio.onerror = null;
+    audio.onloadedmetadata = null;
+    audio.pause();
+    audio.src = window.Preload ? Preload.src(src) : src;
+    audio.currentTime = 0;
+    audio.playbackRate = 1;
+    audio.muted = !!(window.State && window.State.data.muted);
+
     activeVoice = audio;
     voicePlaying = true;
     let settled = false;
@@ -55,6 +66,9 @@ window.Games[3] = (function () {
       settled = true;
       clearTimeout(voiceFallbackTimer);
       if (reason) console.warn('[Act3 Audio]', reason, src);
+      audio.onended = null;
+      audio.onerror = null;
+      audio.onloadedmetadata = null;
       if (activeVoice === audio) activeVoice = null;
       voicePlaying = false;
       if (onDone) onDone();
@@ -63,31 +77,33 @@ window.Games[3] = (function () {
     audio.onended = () => finish();
     audio.onerror = () => finish('Failed to load audio file:');
 
-    // Dynamically set safety timeout based on real audio duration once loaded
     audio.onloadedmetadata = () => {
       if (audio.duration && isFinite(audio.duration)) {
         clearTimeout(voiceFallbackTimer);
-        voiceFallbackTimer = setTimeout(() => finish(), (audio.duration + 0.6) * 1000);
+        voiceFallbackTimer = setTimeout(() => finish(), (audio.duration + 0.8) * 1000);
       }
     };
 
-    // Generous 15s initial timeout so longer folklore clips (8-12s) are NEVER cut off early
     voiceFallbackTimer = setTimeout(() => finish('Audio timed out loading:'), 15000);
 
     const p = audio.play();
     if (p !== undefined) {
       p.catch((err) => {
-        if (mustListenFirst && err.name === 'NotAllowedError') {
+        // On mobile, if autoplay is blocked, NEVER unlock the chisel —
+        // wait for the player's tap, play Moyang's voiceover, and unlock only after it ends.
+        if (mustListenFirst || err.name === 'NotAllowedError') {
           clearTimeout(voiceFallbackTimer);
-          if (hintEl) hintEl.textContent = '🔊 Click anywhere to hear Moyang before carving...';
-          const startOnClick = (ev) => {
+          if (hintEl) hintEl.textContent = '🔊 Tap anywhere to hear Moyang before carving...';
+          const startOnTap = (ev) => {
             ev.stopPropagation();
-            window.removeEventListener('pointerdown', startOnClick, true);
+            ['pointerup', 'touchend', 'click'].forEach((t) => window.removeEventListener(t, startOnTap, true));
             if (!root || settled) return;
-            if (hintEl) hintEl.textContent = '🔊 Moyang is speaking... Listen before carving.';
-            audio.play().catch(() => finish('Playback blocked:'));
+            if (window.AudioFX) AudioFX.unlock();
+            if (hintEl) hintEl.textContent = '🔊 Moyang is speaking... Listen before carving further.';
+            voiceFallbackTimer = setTimeout(() => finish('Audio timed out after tap:'), 15000);
+            audio.play().catch(() => finish('Playback blocked after tap:'));
           };
-          window.addEventListener('pointerdown', startOnClick, true);
+          ['pointerup', 'touchend', 'click'].forEach((t) => window.addEventListener(t, startOnTap, true));
           return;
         }
         finish('Playback blocked by browser (' + err.name + '):');
@@ -362,10 +378,13 @@ window.Games[3] = (function () {
     if (locked) {
       drawing = false;
       last = null;
+      if (canvas && activePointerId !== null) {
+        try { canvas.releasePointerCapture(activePointerId); } catch (err) { /* ignore */ }
+        activePointerId = null;
+      }
     }
     if (canvas) {
       canvas.classList.toggle('locked', locked);
-      // Physically block all mouse/touch input on the wood block while locked
       canvas.style.pointerEvents = locked ? 'none' : 'auto';
     }
     if (panelEl) {
@@ -494,6 +513,7 @@ window.Games[3] = (function () {
     if (finished || folkAudioPlaying || voicePlaying || UI.isBlocked()) return;
     e.preventDefault();
     drawing = true;
+    activePointerId = e.pointerId;
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     last = null;
     stroke(toCanvas(e));
@@ -547,7 +567,7 @@ window.Games[3] = (function () {
     playVoice(entry.audio, () => {
       setChiselLocked(false);
       if (onAudioEnd) onAudioEnd();
-    });
+    }, true);
   }
 
   function reveal() {

@@ -43,6 +43,7 @@
     }
     if (amb.name && amb.nodes.length === 0) buildAmbience(amb.name);
     if (music.el && music.el.paused) music.el.play().catch(() => {});
+    primeNarration();
   }
 
   const now = () => (ctx ? ctx.currentTime : 0);
@@ -470,8 +471,45 @@
     all.forEach((el) => (muted ? silence(el) : restore(el)));
   }
 
+  /* ---------- mobile-safe shared narration channel ----------
+     iOS Safari / iPadOS blocks new Audio() elements started inside timers
+     or after async audio callbacks. Priming a single Audio element during
+     the user's first tap keeps it permanently unlocked for Act 3 milestones
+     and Cutscene 3 auto-advance. */
+  const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+  let narrationEl = null;
+  let narrationPrimed = false;
+
+  function getNarrationEl() {
+    if (!narrationEl) {
+      narrationEl = new Audio();
+      narrationEl.preload = 'auto';
+      narrationEl.setAttribute('playsinline', '');
+    }
+    return narrationEl;
+  }
+
+  function primeNarration() {
+    if (narrationPrimed) return;
+    const el = getNarrationEl();
+    // Only prime when nothing real is currently loaded/playing
+    if (el.src && !el.paused) { narrationPrimed = true; return; }
+    el.src = SILENT_WAV;
+    el.muted = true;
+    const p = el.play();
+    if (p && p.then) {
+      p.then(() => {
+        el.pause();
+        el.currentTime = 0;
+        el.muted = muted;
+        narrationPrimed = true;
+      }).catch(() => {});
+    }
+  }
+
   window.AudioFX = {
     files, unlock, play, schedule, playFile, setAmbience, setMuted, startMusic, stopMusic, now, ready,
+    getNarrationEl, primeNarration,
     get muted() { return muted; }
   };
 })();

@@ -382,11 +382,17 @@
       voiceStarted = false;
       if (audioConfigs[idx]) {
         const config = audioConfigs[idx];
-        currentVoiceover = new Audio(Preload.src(config.file));
+        currentVoiceover = (window.AudioFX && AudioFX.getNarrationEl)
+          ? AudioFX.getNarrationEl()
+          : new Audio();
+        currentVoiceover.pause();
+        currentVoiceover.src = Preload.src(config.file);
+        currentVoiceover.currentTime = 0;
         currentVoiceover.preload = 'auto';
         // Stretch the narration to fit the clip length
         currentVoiceover.playbackRate = config.original / config.target;
         currentVoiceover.preservesPitch = true;
+        currentVoiceover.muted = !!State.data.muted;
       }
 
       const entry = list[idx];
