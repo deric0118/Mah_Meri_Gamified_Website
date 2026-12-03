@@ -110,7 +110,7 @@ In this journey, players are guided by **Moyang Tok Naning**, an ancestral spiri
   <tr>
     <td width="50%" align="center">
       <img src="screenshots/act3_wood_carving_in_action.png" alt="Act III Wood Chiseling In Action" width="100%" />
-      <p><i>Procedurally chiseling the wood block to release Moyang Harimau Berantai</i></p>
+      <p><i>Chiseling the wood block to release Moyang Harimau Berantai while Moyang narrates (with Skip Audio)</i></p>
     </td>
     <td width="50%" align="center">
       <img src="screenshots/act3_memory_cards_matching.png" alt="Act III Card Matching" width="100%" />

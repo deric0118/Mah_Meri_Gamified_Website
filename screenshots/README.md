@@ -2,7 +2,7 @@
 
 This folder contains high-definition (1920x1080) captures of the **Spirit of the Mangroves (Mah Meri Gamified Website)**.
 
-_Last updated: 1 December 2026, after the phone-size layout fixes (Act III card note retaken)._
+_Last updated: 3 December 2026, all five gameplay shots retaken (Act III chisel now shows the Skip Audio button; card note shows Real Carving + Skip)._
 
 ---
 
@@ -14,8 +14,8 @@ Captures of each mini-game actively in play:
 | :--- | :--- | :--- |
 | [`act1_gathering_in_action.png`](act1_gathering_in_action.png) | Act I: Mangrove Swamp | Gathering resources in progress (3/5 collected), tray slots filled with pandanus & wood. |
 | [`act2_weaving_loom_in_action.png`](act2_weaving_loom_in_action.png) | Act II: Weaver's Hut | Weaving Natural & Red-dyed strips onto the loom, with the next Kelarai pattern step highlighted. |
-| [`act3_memory_cards_matching.png`](act3_memory_cards_matching.png) | Act III (Cards): Carver's Bench | A matched pair of Ikan (Fish) carving cards glowing teal, with the card note and **Real Carving** button. |
-| [`act3_wood_carving_in_action.png`](act3_wood_carving_in_action.png) | Act III (Wood Chisel): Carver's Bench | Chiseling the wood block (25% carved) to reveal Moyang Harimau Berantai while Moyang narrates the next folklore line. |
+| [`act3_memory_cards_matching.png`](act3_memory_cards_matching.png) | Act III (Cards): Carver's Bench | A matched pair of Moyang Kala carving cards glowing teal (Pairs 1/8), with the card note, **Real Carving** and **Skip** buttons. |
+| [`act3_wood_carving_in_action.png`](act3_wood_carving_in_action.png) | Act III (Wood Chisel): Carver's Bench | Wood block 25% carved to reveal Moyang Harimau Berantai; the next folklore line plays ("Moyang is speaking... Listen or skip to carve.") with the **Skip Audio** button. |
 | [`act4_rhythm_dance_in_action.png`](act4_rhythm_dance_in_action.png) | Act IV: Ceremonial Fire | Tarian Jo'oh rhythm game mid-song: falling bamboo tuntung stampers across 3 lanes, 8x Combo, and Spirit Harmony at 64%. |
 
 ---
