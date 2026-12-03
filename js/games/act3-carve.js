@@ -19,7 +19,7 @@ window.Games[3] = (function () {
   // phase A
   let first, lock, pairs, moves, statusEl, noteEl, realModalEl, voicePlaying = false, pendingChisel = false;
   // phase B
-  let canvas, cctx, maskIdx, drawing, last, dirty, folkStage, pctEl, fillEl, folkEl, hintEl, panelEl, chiselTimer, raf, lastSound, strokes, wrap, finished;
+  let canvas, cctx, maskIdx, drawing, last, dirty, folkStage, pctEl, fillEl, folkEl, hintEl, panelEl, folkSkipBtn, chiselTimer, raf, lastSound, strokes, wrap, finished;
   let folkAudioPlaying = false; // Blocks chiseling while Moyang speaks
 
   let activePointerId = null;
@@ -38,6 +38,16 @@ window.Games[3] = (function () {
     }
     voicePlaying = false;
     folkAudioPlaying = false;
+  }
+
+  let activeSkipHandler = null;
+
+  function skipActiveVoice() {
+    if (activeSkipHandler) {
+      const fn = activeSkipHandler;
+      activeSkipHandler = null;
+      fn();
+    }
   }
 
   function playVoice(src, onDone, mustListenFirst) {
@@ -64,16 +74,19 @@ window.Games[3] = (function () {
     const finish = (reason) => {
       if (settled) return;
       settled = true;
+      activeSkipHandler = null;
       clearTimeout(voiceFallbackTimer);
       if (reason) console.warn('[Act3 Audio]', reason, src);
       audio.onended = null;
       audio.onerror = null;
       audio.onloadedmetadata = null;
+      audio.pause();
       if (activeVoice === audio) activeVoice = null;
       voicePlaying = false;
       if (onDone) onDone();
     };
 
+    activeSkipHandler = () => finish();
     audio.onended = () => finish();
     audio.onerror = () => finish('Failed to load audio file:');
 
@@ -89,17 +102,16 @@ window.Games[3] = (function () {
     const p = audio.play();
     if (p !== undefined) {
       p.catch((err) => {
-        // On mobile, if autoplay is blocked, NEVER unlock the chisel —
-        // wait for the player's tap, play Moyang's voiceover, and unlock only after it ends.
         if (mustListenFirst || err.name === 'NotAllowedError') {
           clearTimeout(voiceFallbackTimer);
           if (hintEl) hintEl.textContent = '🔊 Tap anywhere to hear Moyang before carving...';
           const startOnTap = (ev) => {
+            if (ev.target && ev.target.closest && ev.target.closest('.folk-skip-btn')) return;
             ev.stopPropagation();
             ['pointerup', 'touchend', 'click'].forEach((t) => window.removeEventListener(t, startOnTap, true));
             if (!root || settled) return;
             if (window.AudioFX) AudioFX.unlock();
-            if (hintEl) hintEl.textContent = '🔊 Moyang is speaking... Listen before carving further.';
+            if (hintEl) hintEl.textContent = '🔊 Moyang is speaking... Listen or skip to carve.';
             voiceFallbackTimer = setTimeout(() => finish('Audio timed out after tap:'), 15000);
             audio.play().catch(() => finish('Playback blocked after tap:'));
           };
@@ -218,11 +230,13 @@ window.Games[3] = (function () {
     const info = CONTENT.cards[key];
     noteEl.innerHTML = '';
 
-    // Trigger A: "Real Carving" button inside the bottom description panel
+    const hasAudio = !!(info.audio && !(window.State && window.State.data.muted));
+
+    // Top button: Real Carving photo viewer
     const viewBtn = UI.el('button', {
       class: 'btn-wood btn-small carve-real-btn',
       text: '🔍 Real Carving',
-      disabled: true,
+      disabled: hasAudio,
       onclick: () => {
         if (voicePlaying) return;
         AudioFX.play('click');
@@ -230,15 +244,33 @@ window.Games[3] = (function () {
       }
     });
 
+    // Bottom button: Skip carving voiceover
+    const skipBtn = UI.el('button', {
+      class: 'btn-ghost btn-small carve-skip-btn',
+      text: '⏭ Skip',
+      disabled: !hasAudio,
+      onclick: () => {
+        if (!voicePlaying) return;
+        AudioFX.play('click');
+        skipActiveVoice();
+      }
+    });
+
+    const actionsEl = UI.el('div', { class: 'carve-note-actions' }, [viewBtn, skipBtn]);
+
     noteEl.appendChild(UI.el('img', { src: ASSETS.act3.cards[key], alt: '' }));
-    noteEl.appendChild(UI.el('div', { class: 'carve-note-body' }, [UI.el('strong', { text: info.name }), UI.el('p', { text: info.note })]));
-    noteEl.appendChild(viewBtn);
+    noteEl.appendChild(UI.el('div', { class: 'carve-note-body' }, [
+      UI.el('strong', { text: info.name }),
+      UI.el('p', { text: info.note })
+    ]));
+    noteEl.appendChild(actionsEl);
 
     noteEl.classList.remove('hidden');
     noteEl.classList.remove('pop'); void noteEl.offsetWidth; noteEl.classList.add('pop');
 
     playVoice(info.audio, () => {
       viewBtn.disabled = false;
+      skipBtn.disabled = true;
       if (onAudioEnd) onAudioEnd();
     });
   }
@@ -258,8 +290,7 @@ window.Games[3] = (function () {
 
     const card = UI.el('div', { class: 'real-carving-card straw-panel' }, [
       UI.el('div', { class: 'real-carving-header' }, [
-        UI.el('span', { class: 'real-tag', text: 'Authentic Mah Meri Craft' }),
-        UI.el('h3', { text: info.name })
+        UI.el('span', { class: 'real-tag', text: 'Authentic Mah Meri Craft' })
       ]),
       UI.el('div', { class: 'real-carving-compare' }, [
         UI.el('figure', {}, [
@@ -268,7 +299,7 @@ window.Games[3] = (function () {
         ]),
         UI.el('figure', {}, [
           realImg,
-          UI.el('figcaption', { text: info.realName || 'Real Nyireh Batu Carving' })
+          UI.el('figcaption', { text: info.name })
         ])
       ]),
       UI.el('p', { class: 'real-carving-desc', text: info.note }),
@@ -324,7 +355,7 @@ window.Games[3] = (function () {
     phase = 'chisel';
     root.innerHTML = '';
     drawing = false; last = null; dirty = false; folkStage = 0; lastSound = 0; strokes = 0; finished = false;
-    folkAudioPlaying = true; // Locked from frame 1 until folklore1 finishes
+    folkAudioPlaying = true; // Locked from frame 1 until folklore1 finishes or is skipped
 
     root.appendChild(UI.el('div', { class: 'stage-banner' }, [
       UI.el('strong', { text: 'Release the spirit' }),
@@ -340,12 +371,23 @@ window.Games[3] = (function () {
     folkEl = UI.el('p', { class: 'folk-text', text: CONTENT.folklore[0].text });
     hintEl = UI.el('small', { class: 'folk-hint' });
 
+    folkSkipBtn = UI.el('button', {
+      class: 'btn-ghost btn-small folk-skip-btn',
+      text: '⏭ Skip Audio',
+      onclick: () => {
+        if (!folkAudioPlaying && !voicePlaying) return;
+        AudioFX.play('click');
+        skipActiveVoice();
+      }
+    });
+
     panelEl = UI.el('div', { class: 'folklore-panel straw-panel' }, [
       UI.el('div', { class: 'panel-title', text: 'Folklore of the Moyang' }),
       pctEl,
       UI.el('div', { class: 'progress-bar' }, [fillEl]),
       folkEl,
-      hintEl
+      hintEl,
+      folkSkipBtn
     ]);
     root.appendChild(UI.el('div', { class: 'chisel-layout' }, [wrap, panelEl]));
 
@@ -356,7 +398,7 @@ window.Games[3] = (function () {
     // 1. Lock chisel immediately at 0% & glow the folklore panel
     setChiselLocked(true);
 
-    // 2. Play folklore1 completely, then unlock so user can chisel 0% -> 25%
+    // 2. Play folklore1 completely (or until skipped), then unlock so user can chisel 0% -> 25%
     timers.push(setTimeout(() => {
       if (!root || phase !== 'chisel') return;
       playVoice(CONTENT.folklore[0].audio, () => {
@@ -387,6 +429,10 @@ window.Games[3] = (function () {
       canvas.classList.toggle('locked', locked);
       canvas.style.pointerEvents = locked ? 'none' : 'auto';
     }
+    if (folkSkipBtn) {
+      folkSkipBtn.disabled = !locked;
+      folkSkipBtn.classList.toggle('hidden', !locked);
+    }
     if (panelEl) {
       panelEl.classList.toggle('speaking', locked);
       if (!locked) {
@@ -397,7 +443,7 @@ window.Games[3] = (function () {
     }
     if (hintEl && !finished) {
       hintEl.textContent = locked
-        ? '🔊 Moyang is speaking... Listen before carving further.'
+        ? '🔊 Moyang is speaking... Listen or skip to carve.'
         : 'Tip: carve over the whole figure to reveal it.';
     }
   }

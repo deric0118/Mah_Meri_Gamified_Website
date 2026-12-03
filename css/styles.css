@@ -764,6 +764,47 @@ body.dialogue-open .act1 .tray-hint { opacity: 0; visibility: hidden; pointer-ev
   transform: none;
   filter: grayscale(0.6);
 }
+
+.carve-note-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.carve-real-btn,
+.carve-skip-btn {
+  width: 100%;
+  white-space: nowrap;
+  text-align: center;
+}
+.carve-skip-btn {
+  color: #4a230e;
+  border-color: rgba(90, 45, 18, 0.55);
+  background: rgba(90, 45, 18, 0.12);
+  padding: 4px 10px;
+  font-size: 0.78rem;
+}
+.carve-skip-btn:hover:not(:disabled) {
+  background: rgba(90, 45, 18, 0.24);
+}
+.carve-skip-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.folk-skip-btn {
+  align-self: flex-start;
+  margin-top: 2px;
+  color: #4a230e;
+  border-color: rgba(90, 45, 18, 0.55);
+  background: rgba(90, 45, 18, 0.14);
+}
+.folk-skip-btn:hover:not(:disabled) {
+  background: rgba(90, 45, 18, 0.26);
+}
+
 .mem-card.matched {
   cursor: zoom-in;
 }
