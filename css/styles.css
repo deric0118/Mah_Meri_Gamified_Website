@@ -804,6 +804,10 @@ body.dialogue-open .act1 .tray-hint { opacity: 0; visibility: hidden; pointer-ev
 .folk-skip-btn:hover:not(:disabled) {
   background: rgba(90, 45, 18, 0.26);
 }
+/* Phones: a smaller Skip Audio button that follows the panel's text size and stays on one line */
+@media (max-height: 520px), (max-width: 760px) {
+  .folk-skip-btn { font-size: 0.85em; padding: 0.3em 0.8em; white-space: nowrap; border-radius: 5px; }
+}
 
 .mem-card.matched {
   cursor: zoom-in;
