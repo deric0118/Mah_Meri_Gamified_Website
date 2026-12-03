@@ -961,6 +961,9 @@ body.dialogue-open .act1 .tray-hint { opacity: 0; visibility: hidden; pointer-ev
   font-size: clamp(0.62rem, 1.55cqw, 1.22rem);
   transition: filter 0.35s ease, transform 0.35s ease;
 }
+/* Don't let flex squash the story text on short (phone) screens: it would spill onto
+   the "Moyang is speaking" hint. Keep natural heights; the panel scrolls instead. */
+.folklore-panel > * { flex-shrink: 0; }
 .folklore-panel .panel-title {
   font-size: 1.25em;
   margin-bottom: 2px;
@@ -1711,6 +1714,11 @@ body.dialogue-open .act4 .rhythm-panel { opacity: 0; visibility: hidden; pointer
   .book-figs { height: auto; margin-bottom: 10px; }
   .book-figs img { height: 170px; }
   .book-index { gap: 8px; }
+}
+/* Phones: index cards are narrow, so names like "Moyang Ikan Tembakul" wrap to 3 lines.
+   Give the label room for 3 lines so the text is not clipped top and bottom. */
+@media (max-height: 520px), (max-width: 760px) {
+  .book-thumb span { height: 3.6em; }
 }
 /* Act IV start panel on short stages: stay below the Harmony bar */
 @container (max-height: 440px) {
