@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" font-family="Georgia, 'Times New Roman', serif">
+  <!-- The old sea route of the Mah Meri: Johor Lama to Pulau Carey along the Straits of Malacca.
+       Coastline traced from real coordinates (x = (lon - 101.0) / 3.3 * 1000, y = (3.2 - lat) * 300). -->
+  <defs>
+    <radialGradient id="sea" cx="0.45" cy="0.55" r="0.8">
+      <stop offset="0" stop-color="#bcd3c2"/>
+      <stop offset="0.75" stop-color="#9dbca9"/>
+      <stop offset="1" stop-color="#c9b78c"/>
+    </radialGradient>
+    <linearGradient id="land" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#cdbf86"/>
+      <stop offset="1" stop-color="#b7a96e"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="0.5" cy="0.5" r="0.75">
+      <stop offset="0.6" stop-color="#5a3b1a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#5a3b1a" stop-opacity="0.45"/>
+    </radialGradient>
+    <pattern id="waves" width="60" height="26" patternUnits="userSpaceOnUse">
+      <path d="M4 16 q8 -8 16 0 t16 0" fill="none" stroke="#6f9787" stroke-width="1.4" opacity="0.5"/>
+    </pattern>
+    <g id="tree"><circle r="7" fill="#7f9a52"/><circle cx="6" cy="3" r="5" fill="#6d8a45"/><circle cx="-5" cy="4" r="4.5" fill="#8aa65c"/></g>
+  </defs>
+
+  <!-- sea -->
+  <rect width="1000" height="640" fill="url(#sea)"/>
+  <rect width="1000" height="640" fill="url(#waves)"/>
+
+  <!-- Sumatra and the Riau islands (far shore) -->
+  <path d="M0 330 C40 340 70 380 100 430 C130 480 170 520 210 560 C240 590 258 618 268 640 L0 640 Z" fill="url(#land)" stroke="#6b4f2a" stroke-width="2.5" opacity="0.85"/>
+  <ellipse cx="190" cy="390" rx="32" ry="42" transform="rotate(-20 190 390)" fill="url(#land)" stroke="#6b4f2a" stroke-width="2" opacity="0.85"/>
+  <ellipse cx="360" cy="515" rx="68" ry="22" transform="rotate(-15 360 515)" fill="url(#land)" stroke="#6b4f2a" stroke-width="2" opacity="0.85"/>
+
+  <!-- Malay Peninsula -->
+  <path d="M60 0 L95 30 L118 60 L132 92 L150 128 L170 162 L212 180 L242 195 L272 215 L303 243 L340 272 L379 303 L425 322 L476 345 L530 372 L585 405 L640 450 L703 513 L735 548 L761 579 L790 566 L812 540 L836 522 L868 520 L900 526 L924 531 L948 540 L975 536 L1000 530 L1000 0 Z"
+        fill="url(#land)" stroke="#6b4f2a" stroke-width="3" stroke-linejoin="round"/>
+  <!-- coastal wash -->
+  <path d="M60 0 L95 30 L118 60 L132 92 L150 128 L170 162 L212 180 L242 195 L272 215 L303 243 L340 272 L379 303 L425 322 L476 345 L530 372 L585 405 L640 450 L703 513 L735 548 L761 579"
+        fill="none" stroke="#e8dcb0" stroke-width="7" opacity="0.5" transform="translate(-6 4)"/>
+  <!-- Singapura -->
+  <ellipse cx="856" cy="560" rx="46" ry="17" fill="url(#land)" stroke="#6b4f2a" stroke-width="2.5"/>
+  <!-- Pulau Klang and Pulau Carey -->
+  <circle cx="88" cy="62" r="10" fill="url(#land)" stroke="#6b4f2a" stroke-width="2"/>
+  <path d="M100 96 C110 88 126 92 128 104 C130 118 120 126 108 124 C96 122 92 106 100 96 Z" fill="#a9b56e" stroke="#6b4f2a" stroke-width="2.5"/>
+
+  <!-- rivers -->
+  <g fill="none" stroke="#7fa6a0" stroke-width="2.5" stroke-linecap="round" opacity="0.9">
+    <path d="M924 531 C918 510 905 492 895 468 C888 450 896 430 890 405"/>
+    <path d="M476 345 C500 330 520 300 560 285 C590 272 610 250 650 240"/>
+    <path d="M585 405 C610 390 630 370 660 362"/>
+    <path d="M379 303 C400 285 420 280 440 262"/>
+    <path d="M212 180 C240 165 262 150 290 140"/>
+    <path d="M132 92 C160 80 190 82 220 70"/>
+  </g>
+
+  <!-- forest and hills -->
+  <g opacity="0.85">
+    <use href="#tree" x="300" y="120"/><use href="#tree" x="330" y="150"/><use href="#tree" x="420" y="210"/>
+    <use href="#tree" x="520" y="250"/><use href="#tree" x="610" y="320"/><use href="#tree" x="700" y="390"/>
+    <use href="#tree" x="760" y="460"/><use href="#tree" x="830" y="430"/><use href="#tree" x="900" y="360"/>
+    <use href="#tree" x="240" y="90"/><use href="#tree" x="470" y="160"/><use href="#tree" x="680" y="250"/>
+    <use href="#tree" x="80" y="470"/><use href="#tree" x="140" y="560"/>
+  </g>
+  <g fill="none" stroke="#8a7445" stroke-width="2" opacity="0.7">
+    <path d="M560 180 l16 -20 l16 20 M590 190 l14 -17 l14 17"/>
+    <path d="M760 280 l18 -22 l18 22 M792 290 l14 -17 l14 17"/>
+    <path d="M380 90 l14 -18 l14 18"/>
+  </g>
+
+  <!-- the whole route, faint -->
+  <path d="M903 492 Q930 510 926 540 Q920 600 860 600 Q790 600 760 605 Q715 590 690 540 Q650 470 560 420 Q510 385 455 360 Q405 340 360 318 Q320 290 284 258 Q240 225 192 196 Q150 160 112 108"
+        fill="none" stroke="#7b3a24" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- stops -->
+  <g fill="#8b2c1c" stroke="#f3e3bf" stroke-width="3">
+    <circle cx="585" cy="405" r="8"/>
+    <circle cx="476" cy="345" r="8"/>
+    <circle cx="379" cy="303" r="8"/>
+    <circle cx="303" cy="243" r="8"/>
+    <circle cx="212" cy="180" r="8"/>
+  </g>
+  <path d="M903 478 l5 10 l11 1 l-8 7 l3 11 l-11 -6 l-11 6 l3 -11 l-8 -7 l11 -1 Z" fill="#e6c46a" stroke="#5a3b1a" stroke-width="2"/>
+  <circle cx="114" cy="108" r="9" fill="#2f7a6a" stroke="#f3e3bf" stroke-width="3"/>
+
+  <g fill="#3b2410" font-size="21" font-weight="bold" paint-order="stroke" stroke="#efe2bd" stroke-width="5" stroke-linejoin="round">
+    <text x="886" y="470" text-anchor="end">Johor Lama</text>
+    <text x="602" y="402">Batu Pahat</text>
+    <text x="492" y="342">Muar</text>
+    <text x="395" y="300">Melaka</text>
+    <text x="318" y="240">Kuala Linggi</text>
+    <text x="228" y="177">Sungai Sepang</text>
+    <text x="92" y="146" text-anchor="middle">Pulau Carey</text>
+  </g>
+  <g fill="#4f3a1e" font-style="italic" opacity="0.75">
+    <text x="330" y="440" font-size="26" transform="rotate(-32 330 440)" letter-spacing="6">Selat Melaka</text>
+    <text x="640" y="230" font-size="24" transform="rotate(-38 640 230)" letter-spacing="5">Tanah Melayu</text>
+    <text x="40" y="600" font-size="22" letter-spacing="4">Sumatra</text>
+    <text x="856" y="600" font-size="15" text-anchor="middle">Singapura</text>
+  </g>
+
+  <!-- compass rose -->
+  <g transform="translate(300 590)">
+    <circle r="36" fill="#efe2bd" stroke="#6b4f2a" stroke-width="2" opacity="0.9"/>
+    <path d="M0 -32 L7 0 L0 32 L-7 0 Z" fill="#7b3a24"/>
+    <path d="M-32 0 L0 -7 L32 0 L0 7 Z" fill="#6b4f2a"/>
+    <text y="-40" text-anchor="middle" font-size="16" font-weight="bold" fill="#3b2410">N</text>
+  </g>
+
+  <!-- title cartouche -->
+  <g transform="translate(640 22)">
+    <rect width="340" height="70" rx="10" fill="#efe2bd" stroke="#6b4f2a" stroke-width="3"/>
+    <rect x="6" y="6" width="328" height="58" rx="7" fill="none" stroke="#b09160" stroke-width="1.5"/>
+    <text x="170" y="34" text-anchor="middle" font-size="26" font-weight="bold" fill="#5a2a14">The Old Sea Route</text>
+    <text x="170" y="56" text-anchor="middle" font-size="15" font-style="italic" fill="#5a3b1a">Johor Lama to Pulau Carey</text>
+  </g>
+
+  <rect width="1000" height="640" fill="url(#vignette)" pointer-events="none"/>
+</svg>

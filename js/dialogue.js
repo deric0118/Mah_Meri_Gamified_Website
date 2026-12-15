@@ -58,7 +58,9 @@
     if (idx >= lines.length) { finish(); return; }
     const line = lines[idx];
     speakerEl.textContent = line.speaker || 'Moyang Tok Naning';
-    avatarEl.src = window.ASSETS.moyang.speak;
+    // A line may bring its own portrait (e.g. Tok Batin at Batin's Jetty).
+    avatarEl.src = line.avatar || window.ASSETS.moyang.speak;
+    avatarEl.alt = line.speaker || 'Moyang Tok Naning';
     avatarEl.classList.add('talking');
     counterEl.textContent = lines.length > 1 ? (idx + 1) + ' / ' + lines.length : '';
 
@@ -105,7 +107,7 @@
     typing = false;
     textEl.textContent = line.text;
     avatarEl.classList.remove('talking');
-    avatarEl.src = line.pose === 'speak' ? window.ASSETS.moyang.speak : window.ASSETS.moyang.stand;
+    avatarEl.src = line.avatar || (line.pose === 'speak' ? window.ASSETS.moyang.speak : window.ASSETS.moyang.stand);
   }
 
   function next() {

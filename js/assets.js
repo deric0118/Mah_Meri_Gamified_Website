@@ -13,6 +13,7 @@
   const G2 = 'Game 2 Weaving/';
   const G3 = 'Game 3 Card Match Carving/';
   const G4 = 'Game 4 Rhythm Game/';
+  const S1 = 'Site 1 Escape from Johor/';
 
   window.ASSETS = {
     title: {
@@ -84,6 +85,22 @@
       music: p(G4 + 'carey.ogg'),
       danceVideo: p('Essential/dance.mp4'),
       tuntung: [1, 2, 3].map((n) => p(G4 + 'tuntog_' + n + '.png'))
+    },
+    // Discovery sites (side games revealed in the map's mist)
+    sites: {
+      johor: {
+        // Painted with Google Flow (Nano Banana 3), cut out to transparent PNGs.
+        sampan: p(S1 + 'sampan.png'),
+        pirate: p(S1 + 'pirate.png'),
+        rocks: p(S1 + 'rocks.png'),
+        coconuts: p(S1 + 'coconuts.png'),
+        village: p(S1 + 'village.png'),
+        sea: p(S1 + 'sea.jpg'),
+        coast: p(S1 + 'coast.jpg'),
+        batin: p(S1 + 'tok_batin.png'),
+        arrivalVideo: p(S1 + 'arrival.mp4'),
+        routeMap: p(S1 + 'route_map.svg')
+      }
     }
   };
 })();

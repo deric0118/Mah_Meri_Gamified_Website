@@ -7,6 +7,7 @@
    ========================================================================= */
 (function () {
   const A = window.ASSETS;
+  const S = A.sites;
   const MOYANG = 'Moyang Tok Naning';
 
   // Helper: a dialogue line spoken by Moyang
@@ -289,6 +290,23 @@
         history: 'Nyireh Batu is a dense, reddish hardwood from the mangrove forests. Its strength and fine grain make it the traditional timber for Mah Meri masks and statues.',
         myth: 'Carvers say the spirit already lives inside the wood. Choosing the right piece of Nyireh Batu is the first step in meeting that spirit.'
       },
+      // Restored at Batin's Jetty (Escape from Johor). Source: Mah Meri Cultural Village museum boards.
+      {
+        id: 'journey', site: 'johor', name: 'The Journey from Johor', img: S.johor.routeMap,
+        realImg: 'assets/images/Spirit Archive real photos/johor_boat_model.jpg', realCaption: 'Boat model, Mah Meri Cultural Village museum',
+        history: 'Researchers believe the Mah Meri were not the first people of this land. They belong to the Senoi group of the Orang Asli; their speech is of the Mon-Khmer family, while their culture and social structure are close to those of the Proto-Malay. There is still no firm historical evidence of where they lived before reaching the coast of Selangor.',
+        myth: 'Elders tell that the Mah Meri once lived at Johor Lama, also called Kota Linggi. When the late Sultan Mahmud died, his people scattered to escape robbers and pirates. Some went overland; others followed the Straits of Malacca, resting on the beaches of Batu Pahat, Muar, Melaka, Kuala Linggi, Kuala Sungai Lukut, Sungai Sepang and Sungai Rawang. A small group went on by way of Ulu Chuchuh and Bukit Bangkong to Tanjung Sepat, Pulau Carey and Port Klang.'
+      },
+      {
+        id: 'batin', site: 'johor', name: 'Batin & Halak', img: 'assets/images/Spirit Archive real photos/batin_halak_panel.jpg',
+        history: 'The Tok Batin (village headman) and the Halak are the most influential and respected people in a Mah Meri community. The Batin is consulted on every matter and answers for the safety and welfare of the village, keeping out outside influences that could harm its way of life. The Halak protects the health and wellbeing of the whole village. Under the Orang Asli Act (Act 134, section 16(1)), the hereditary head of an Orang Asli community leads it; both figures are usually chosen from men over thirty who have families of their own and can carry responsibility.',
+        myth: 'The Mah Meri believe unseen beings shape and judge their lives. Besides the Batin and his helpers, the jenang, jukerah, penggawa and laksamana, the Poyang (shaman) is one of the most important people in the village, because he is a link to the unseen world. The Halak, too, is chosen for special qualities that let him guard the village from danger, calamity and illness.'
+      },
+      {
+        id: 'orangasli', site: 'johor', name: 'The Orang Asli', img: 'assets/images/Spirit Archive real photos/orang_asli_map.jpg',
+        history: 'Orang Asli are the first peoples of Peninsular Malaysia. They form three main groups, the Negrito, the Senoi and the Proto-Malay, divided into 18 tribes. The 2007 count found 141,230 Orang Asli, about 0.6% of Malaysia\'s population. The Mah Meri are one of the six Senoi tribes: 3,675 people, of whom 3,647 lived in Selangor.',
+        myth: 'The Orang Asli are famous for their handicrafts, above all the figure and mask carvings of the Jah Hut and the Mah Meri. These crafts are handed down from one generation to the next. They are useful objects, but they also express how closely each community lives with the forest, the sea and the spirits around it.'
+      },
       {
         id: 'tempok', act: 2, name: 'Tempok & Kelarai Weave', img: A.act2.tempok,
         realImg: 'assets/images/Spirit Archive real photos/tempok_real.jpg', realCaption: 'Mah Meri tempok',
@@ -321,6 +339,62 @@
         myth: 'During the dances, masked performers playfully interact with the community to invite the ancestral spirits to join the celebration.'
       }
     ],
+
+    /* ------------------------------ Discovery sites ------------------------------ */
+    // Side games hidden in the map's mist. A site appears once `afterAct` is complete;
+    // finishing its game restores the museum entries that name it in `site`.
+    // pos = pin position in % of the 16:9 map.
+    sites: [
+      {
+        id: 'johor',
+        name: 'Batin\'s Jetty',
+        game: 'Escape from Johor',
+        afterAct: 1,
+        icon: '🛶',
+        pos: { left: 62.5, top: 71 },
+        ambience: 'sea',
+        intro: [
+          m('Long before Pulau Carey, the elders say our people lived at Johor Lama. When the old Sultan died, robbers and pirates roamed, and families fled by land and by sea.', 'speak'),
+          m('Take the sampan and follow their sea road up the Straits of Malacca. Steer up and down, dodge the rocks and pirate boats, and gather coconuts for the long journey.', 'stand')
+        ],
+        // Arrival at Pulau Carey: the cutscene, then these words over its last frame, then the reward.
+        cutscene: S.johor.arrivalVideo,
+        cutsceneSubtitles: ['Pulau Carey at last: the end of the old sea road from Johor.'],
+        arrival: [
+          m('We have reached Pulau Carey, my child. Look, the Tok Batin is waiting at the jetty to welcome us home.', 'speak'),
+          { speaker: 'Tok Batin', avatar: S.johor.batin,
+            text: 'Welcome home to Pulau Carey. I am the Tok Batin, the headman of this village. I look after the safety and welfare of every family here, and I guard our ways from harmful outside influences.' },
+          { speaker: 'Tok Batin', avatar: S.johor.batin,
+            text: 'Beside me works the Halak, who protects the health of the whole village. Both of us are usually chosen from the men over thirty: family men who can carry responsibility.' }
+        ],
+        // Played on the map the first time the site is finished.
+        outro: [
+          m('You followed the old sea road, and three treasures have returned to the Spirit Archive: the Journey from Johor, Batin and Halak, and the Orang Asli. Open the Archive to read them.', 'speak')
+        ],
+        reward: {
+          title: 'The Old Sea Route Sailed',
+          text: 'You followed the elders\' sea road from Johor Lama to Pulau Carey. The Journey from Johor, Batin & Halak and The Orang Asli now rest in the Spirit Archive.',
+          statsText: (s) => s.coconuts ? 'You brought ' + s.coconuts + ' coconut bundle' + (s.coconuts === 1 ? '' : 's') + ' to the village.' : '',
+          images: [S.johor.sampan, S.johor.routeMap]
+        }
+      }
+    ],
+
+    // Escape from Johor: the stop cards between each stretch of sea (museum board text).
+    johorJourney: {
+      start: {
+        name: 'Johor Lama',
+        text: 'Elders tell that the Mah Meri once lived at Johor Lama, also called Kota Linggi. When the late Sultan Mahmud died, his people scattered in every direction to escape robbers and pirates.'
+      },
+      stops: [
+        { name: 'Batu Pahat', text: 'Some families fled overland; others followed the coast of the Straits of Malacca. The beaches of Batu Pahat were one of their first resting places.' },
+        { name: 'Muar', text: '"Mah" means people and "Meri" means forest: the forest people. Living by the sea as fishermen, they also became known as the sea people.' },
+        { name: 'Melaka', text: 'Researchers place the Mah Meri in the Senoi group of the Orang Asli. Their speech is of the Mon-Khmer family, while their culture is close to that of the Proto-Malay.' },
+        { name: 'Kuala Linggi', text: 'Wherever they rested, they kept their beliefs: the forest and the sea have souls, and the ancestor spirits, the Moyang, can bring good or harm.' },
+        { name: 'Sungai Sepang', text: 'The journey went on past Kuala Sungai Lukut, Sungai Sepang and Sungai Rawang. A small group travelled by way of Ulu Chuchuh and Bukit Bangkong towards Tanjung Sepat.' },
+        { name: 'Pulau Carey', text: 'Journey\'s end. A small group settled at Tanjung Sepat, Pulau Carey and Port Klang. Today most Mah Meri live in villages on Pulau Carey, between the mangroves and the sea.' }
+      ]
+    },
 
     /* ------------------------------ Support portal ------------------------------ */
     // TODO Member 3: replace these search links with verified official links

@@ -102,6 +102,15 @@
       tone({ freq: 420, endFreq: 520, type: 'triangle', dur: 0.12, vol: 0.08, start: t });
     },
     wrong(t) { tone({ freq: 150, endFreq: 105, type: 'sawtooth', dur: 0.25, vol: 0.09, start: t }); },
+    // Escape from Johor: paddle splash, and the boat bumping a rock or pirate boat
+    splash(t) {
+      noise({ start: t, dur: 0.32, vol: 0.2, freq: 1100, q: 0.5 });
+      noise({ start: t + 0.05, dur: 0.22, vol: 0.1, type: 'highpass', freq: 4200, q: 0.7 });
+    },
+    crash(t) {
+      tone({ freq: 140, endFreq: 55, type: 'triangle', dur: 0.32, vol: 0.4, start: t, attack: 0.002 });
+      noise({ start: t, dur: 0.22, vol: 0.24, freq: 500, q: 1.2 });
+    },
     match(t) { [660, 990].forEach((f, i) => tone({ freq: f, dur: 0.5, vol: 0.13, start: t + i * 0.09 })); },
     victory(t) {
       [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) =>
@@ -212,6 +221,10 @@
       loopNoise(800, 0.05);
       pad([82.4, 123.5], 0.02);
       every(3500, 8000, bird);
+    } else if (name === 'sea') {
+      const waves = loopNoise(380, 0.16); lfo(waves.gain, 0.07, 0.14);
+      loopNoise(2600, 0.014, 'highpass');
+      every(5000, 11000, bird);
     } else if (name === 'fire') {
       const roar = loopNoise(900, 0.1); lfo(roar.gain, 0.3, 0.04);
       every(60, 380, (t) => noise({ start: t, dur: 0.03 + Math.random() * 0.04, vol: 0.05 + Math.random() * 0.08, type: 'highpass', freq: 2500, dest: ambBus }));
