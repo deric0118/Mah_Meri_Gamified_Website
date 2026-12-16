@@ -119,5 +119,21 @@
     renderButton();
   });
 
-  window.Display = { supported, isBlocked, isFullscreen, enter, exit, toggle };
+  /* The top bar (#hud: quest + buttons) floats over the game. When the game fills the screen, its own
+     top-left / top-right panels would sit under it, so --hud-clear says how far the game's top edge is
+     covered (0 when the game is letterboxed below the bar). In-game top panels add it to their top. */
+  function updateHudClear() {
+    const hud = document.getElementById('hud');
+    const game = document.getElementById('game-container-inner');
+    if (!hud || !game || !game.offsetParent) return;
+    const bottom = [...hud.querySelectorAll('*')]
+      .filter((e) => e.offsetParent && e.getBoundingClientRect().height > 0)
+      .reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0);
+    const covered = Math.max(0, Math.round(bottom - game.getBoundingClientRect().top + 6));
+    docEl.style.setProperty('--hud-clear', covered + 'px');
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(updateHudClear));
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach((t) => document.addEventListener(t, () => setTimeout(updateHudClear, 200)));
+
+  window.Display = { supported, isBlocked, isFullscreen, enter, exit, toggle, updateHudClear };
 })();

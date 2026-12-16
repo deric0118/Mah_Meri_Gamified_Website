@@ -5,6 +5,38 @@
      - Skip: closes and STILL calls onDone (so game flow continues).
    ========================================================================= */
 (function () {
+  /* Play only part of a recorded line, so a sentence that turned out to be wrong can be left out without
+     re-recording it. opts.cut = [from, to] jumps over that stretch; opts.end stops the clip at that second.
+     Calls onEnd when it stops early. Times are in seconds. Shared with the Act III folklore player. */
+  window.clipVoice = function (audio, opts, onEnd) {
+    if (!audio) return;
+    // The same element can be reused for the next clip: drop the last clip's listeners first.
+    if (audio._clip) {
+      clearTimeout(audio._clip.timer());
+      audio.removeEventListener('playing', audio._clip.arm);
+      audio.removeEventListener('pause', audio._clip.stop);
+      audio._clip = null;
+    }
+    if (!opts || (!opts.cut && !opts.end)) return;
+    let timer = null;
+    const arm = () => {
+      clearTimeout(timer);
+      const t = audio.currentTime;
+      const cut = opts.cut && t < opts.cut[0] ? opts.cut : null;
+      const at = cut ? cut[0] : opts.end;
+      if (at == null || t >= at) return;
+      timer = setTimeout(() => {
+        if (audio.paused) return;
+        if (cut) { audio.currentTime = cut[1]; arm(); }
+        else { audio.pause(); if (onEnd) onEnd(); }
+      }, (at - t) * 1000);
+    };
+    const stop = () => clearTimeout(timer);
+    audio._clip = { arm, stop, timer: () => timer };
+    audio.addEventListener('playing', arm);
+    audio.addEventListener('pause', stop);
+  };
+
   const SPEED_MS = 22;
   let lines = [], idx = 0, onDone = null, timer = null, typing = false;
   let overlay, textEl, speakerEl, avatarEl, counterEl;
@@ -70,7 +102,8 @@
     if (line.audio && window.State && !window.State.data.muted) {
       // 1. Create the new audio and make it the active one
       const audioObj = new Audio(window.Preload ? Preload.src(line.audio) : line.audio);
-      currentVoiceover = audioObj; 
+      currentVoiceover = audioObj;
+      window.clipVoice(audioObj, line.audioClip);
 
       // 2. Ask the browser to play it (this creates a "Promise")
       const playPromise = audioObj.play();

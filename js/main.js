@@ -731,6 +731,7 @@
     activeGame = game;
     AudioFX.setAmbience(ambience);
     game.mount(host, { onComplete: onComplete });
+    if (window.Display && Display.updateHudClear) requestAnimationFrame(Display.updateHudClear);
     // Moyang speaks over the scene; the games ignore input while a dialogue is open.
     if (intro) Dialogue.start(intro);
   }
@@ -884,7 +885,7 @@
     document.querySelectorAll('.museum-tabs .tab').forEach((b) =>
       b.classList.toggle('active', b.dataset.tab === museumTab));
     // Tabs only matter once a treasure is open; hide them on the grid.
-    document.querySelector('#archive-modal .museum-tabs').classList.toggle('hidden', !museumOpenId || museumOpenId === 'carvings');
+    document.querySelector('#archive-modal .museum-tabs').classList.toggle('hidden', !museumOpenId || isBook(items.find((i) => i.id === museumOpenId)));
 
     if (museumOpenId) {
       grid.classList.add('hidden');
@@ -924,9 +925,22 @@
     if (sc) sc.scrollTop = 0;
   }
 
-  // Step to the previous (-1) or next (+1) carving, wrapping around the list.
+  // An Archive entry shown as an open book: Carving Motifs (the Act III cards)
+  // or any entry with its own `book` of pages ({ key, name, img, realImg, story }).
+  const isBook = (item) => !!item && (item.gallery || item.book);
+  function bookPages(item) {
+    if (item.book) return item.book;
+    return Object.keys(CONTENT.cards).map((k) => {
+      const c = CONTENT.cards[k];
+      return { key: k, name: c.realName || c.name, img: ASSETS.act3.cards[k], realImg: c.realImg, story: c.story || c.note };
+    });
+  }
+
+  // Step to the previous (-1) or next (+1) page of the open book, wrapping around.
   function stepCarving(dir) {
-    const keys = Object.keys(CONTENT.cards);
+    const item = CONTENT.museum.find((i) => i.id === museumOpenId);
+    if (!isBook(item)) return;
+    const keys = bookPages(item).map((p) => p.key);
     const i = keys.indexOf(museumCarvingKey);
     if (i < 0) return;
     AudioFX.play('flip');
@@ -934,54 +948,51 @@
     renderMuseum();
   }
 
-  // Carving Motifs as an open book: index of carvings on the left page,
-  // the selected carving's entry on the right page with back / forth buttons.
+  // Index of pages on the left, the chosen page on the right with back / forth buttons.
   function renderCarvingBook(item) {
     const detail = $('museum-detail');
-    const keys = Object.keys(CONTENT.cards);
-    if (!CONTENT.cards[museumCarvingKey]) museumCarvingKey = keys[0];
+    const pages = bookPages(item);
+    const keys = pages.map((p) => p.key);
+    if (!keys.includes(museumCarvingKey)) museumCarvingKey = keys[0];
     const key = museumCarvingKey;
-    const c = CONTENT.cards[key];
-    const title = c.realName || c.name;
+    const page = pages[keys.indexOf(key)];
+    const what = item.book ? 'page' : 'carving';
     const back = UI.el('button', { class: 'btn-ghost btn-small', text: '← All treasures', onclick: () => { AudioFX.play('click'); museumOpenId = null; museumCarvingKey = null; renderMuseum(); } });
 
-    const index = UI.el('div', { class: 'book-index' }, keys.map((k) => {
-      const ck = CONTENT.cards[k];
-      return UI.el('button', {
-        class: 'book-thumb' + (k === key ? ' active' : ''),
-        'aria-label': ck.realName || ck.name,
-        'aria-pressed': k === key ? 'true' : 'false',
-        onclick: () => { if (k === key) return; AudioFX.play('flip'); museumCarvingKey = k; renderMuseum(); }
-      }, [
-        UI.el('img', { src: ASSETS.act3.cards[k], alt: '' }),
-        UI.el('span', { text: ck.realName || ck.name })
-      ]);
-    }));
+    const index = UI.el('div', { class: 'book-index' }, pages.map((p) => UI.el('button', {
+      class: 'book-thumb' + (p.key === key ? ' active' : ''),
+      'aria-label': p.name,
+      'aria-pressed': p.key === key ? 'true' : 'false',
+      onclick: () => { if (p.key === key) return; AudioFX.play('flip'); museumCarvingKey = p.key; renderMuseum(); }
+    }, [
+      UI.el('img', { src: p.img, alt: '' }),
+      UI.el('span', { text: p.name })
+    ])));
     const left = UI.el('div', { class: 'book-page book-left' }, [
       UI.el('h3', { class: 'book-title', text: item.name }),
-      UI.el('p', { class: 'book-hint', text: 'Choose a carving to read its story' }),
+      UI.el('p', { class: 'book-hint', text: item.book ? 'Choose a page to read' : 'Choose a carving to read its story' }),
       UI.el('div', { class: 'book-rule' }),
       index,
       UI.el('p', { class: 'book-folio', text: 'The Spirit Archive' })
     ]);
 
     const figs = [UI.el('figure', {}, [
-      UI.el('img', { src: ASSETS.act3.cards[key], alt: title + ' illustration' }),
-      UI.el('figcaption', { text: '2D illustration' })
+      UI.el('img', { src: page.img, alt: page.name + ' illustration' }),
+      UI.el('figcaption', { text: 'Illustration' })
     ])];
-    if (c.realImg) figs.push(UI.el('figure', {}, [
-      UI.el('img', { src: c.realImg, alt: 'Real Mah Meri carving of ' + title }),
-      UI.el('figcaption', { text: 'Real carving' })
+    if (page.realImg) figs.push(UI.el('figure', {}, [
+      UI.el('img', { src: page.realImg, alt: 'Photo: ' + page.name }),
+      UI.el('figcaption', { text: item.book ? 'At the Mah Meri Cultural Village' : 'Real carving' })
     ]));
     const right = UI.el('div', { class: 'book-page book-right' }, [
-      UI.el('h3', { class: 'book-entry-title', text: title }),
+      UI.el('h3', { class: 'book-entry-title', text: page.name }),
       UI.el('div', { class: 'book-rule' }),
       UI.el('div', { class: 'book-figs' }, figs),
-      UI.el('p', { class: 'book-story', text: c.story || c.note }),
+      UI.el('p', { class: 'book-story', text: page.story }),
       UI.el('div', { class: 'book-nav' }, [
-        UI.el('button', { class: 'book-nav-btn', 'aria-label': 'Previous carving', text: '‹', onclick: () => stepCarving(-1) }),
+        UI.el('button', { class: 'book-nav-btn', 'aria-label': 'Previous ' + what, text: '‹', onclick: () => stepCarving(-1) }),
         UI.el('span', { class: 'book-count', text: (keys.indexOf(key) + 1) + ' / ' + keys.length }),
-        UI.el('button', { class: 'book-nav-btn', 'aria-label': 'Next carving', text: '›', onclick: () => stepCarving(1) })
+        UI.el('button', { class: 'book-nav-btn', 'aria-label': 'Next ' + what, text: '›', onclick: () => stepCarving(1) })
       ])
     ]);
 
@@ -992,7 +1003,7 @@
   function renderMuseumDetail(item) {
     const detail = $('museum-detail');
     detail.innerHTML = '';
-    if (item.gallery) { renderCarvingBook(item); return; }
+    if (isBook(item)) { renderCarvingBook(item); return; }
     const text = museumTab === 'history' ? item.history : item.myth;
     const back = UI.el('button', { class: 'btn-ghost btn-small', text: '← All treasures', onclick: () => { AudioFX.play('click'); museumOpenId = null; museumCarvingKey = null; renderMuseum(); } });
     const textChildren = [

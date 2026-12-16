@@ -190,7 +190,13 @@ window.Games.johor = (function () {
         UI.el('div', { class: 'johor-card-kicker', text: 'The journey begins' }),
         UI.el('h3', { class: 'johor-card-title', text: J.start.name }),
         UI.el('p', { class: 'johor-card-text', text: J.start.text }),
-        UI.el('p', { class: 'johor-card-how', text: 'Move your mouse or drag your finger up and down to steer (↑ ↓ keys work too). The voyage does not stop: at each village the sea calms while the elders\' story appears at the top. Rocks and pirate boats put out a spirit lantern; lose all three and that stretch starts again.' }),
+        UI.el('div', { class: 'johor-card-how' }, [SiteKit.steps([
+          ['↕️', 'Steer up and down: mouse, finger or ↑ ↓ keys'],
+          ['🥥', 'Collect coconuts for the journey'],
+          ['🪨', 'Dodge rocks and pirate boats'],
+          ['🏮', 'Lose all 3 lanterns and the stretch restarts'],
+          ['🏘️', 'Pass each village to hear the elders\' story']
+        ])]),
         UI.el('button', { class: 'btn-wood johor-card-btn', text: 'Set sail ⛵', onclick: setSail })
       ])
     ]);

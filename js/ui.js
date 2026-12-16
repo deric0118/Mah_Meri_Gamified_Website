@@ -44,8 +44,13 @@
       if (!t) return;
       t.textContent = msg;
       t.classList.add('show');
+      // The toast sits where each game's instruction banner is: the banner steps aside while it shows.
+      document.body.classList.add('toast-open');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show'), ms || 2800);
+      toastTimer = setTimeout(() => {
+        t.classList.remove('show');
+        document.body.classList.remove('toast-open');
+      }, ms || 2800);
     },
 
     /** Floating "+10 Harmony" style text at (x, y) px (or CSS % string) inside container. */
