@@ -13,6 +13,12 @@
   const G2 = 'Game 2 Weaving/';
   const G3 = 'Game 3 Card Match Carving/';
   const G4 = 'Game 4 Rhythm Game/';
+  const S1 = 'Site 1 Escape from Johor/';
+  const S2 = 'Site 2 Origami Pavilion/';
+  const S3 = 'Site 3 Spirit Gallery/';
+  const S4 = 'Site 4 Beach Altar/';
+  const S5 = 'Site 5 Wedding House/';
+  const S6 = 'Site 6 Healers Hall/';
 
   window.ASSETS = {
     title: {
@@ -45,33 +51,33 @@
     ui: {
       panel: p('Essential/ui_wood_panel.png'),
       arrow: p('Essential/ui_wood_button.png'),
-      table: p('Essential/bg_table.PNG')
+      table: p('Essential/bg_table.jpg')
     },
     act1: {
-      bg: p(G1 + 'bg_mangroves.png'),
+      bg: p(G1 + 'bg_mangroves.jpg'),
       video: p(G1 + 'bg_mangroves.mp4'),
       leaves: [1, 2, 3].map((n) => p(G1 + 'leaf_padanus_' + n + '.png')),
       wood: [1, 2].map((n) => p(G1 + 'wood_nyireh_' + n + '.png'))
     },
     act2: {
-      bg: p(G2 + 'bg_weavers_hut.png'),
+      bg: p(G2 + 'bg_weavers_hut.jpg'),
       video: p(G2 + 'bg_weavers_hut.mp4'),
       tempok: p(G2 + 'game_pandanus.png'),
       sungu: p(G2 + 'game_basket.png')
     },
     act3: {
-      table: p('Essential/bg_table.PNG'),
-      cardBack: p(G3 + 'card_back.PNG'),
+      table: p('Essential/bg_table.jpg'),
+      cardBack: p(G3 + 'card_back.jpg'),
       carving: p(G3 + 'game_carving.PNG'),
       cards: {
-        fish: p(G3 + 'card_fish.PNG'),
-        frogs: p(G3 + 'card_frogs.PNG'),
-        lintah: p(G3 + 'card_lintah.PNG'),
-        man: p(G3 + 'card_man.PNG'),
-        mask: p(G3 + 'card_mask.PNG'),
-        skeleton: p(G3 + 'card_skeleton.PNG'),
-        snake: p(G3 + 'card_snake.PNG'),
-        shell: p(G3 + 'card_something.PNG')
+        fish: p(G3 + 'card_fish.jpg'),
+        frogs: p(G3 + 'card_frogs.jpg'),
+        lintah: p(G3 + 'card_lintah.jpg'),
+        man: p(G3 + 'card_man.jpg'),
+        mask: p(G3 + 'card_mask.jpg'),
+        skeleton: p(G3 + 'card_skeleton.jpg'),
+        snake: p(G3 + 'card_snake.jpg'),
+        shell: p(G3 + 'card_something.jpg')
       }
     },
     act4: {
@@ -84,6 +90,66 @@
       music: p(G4 + 'carey.ogg'),
       danceVideo: p('Essential/dance.mp4'),
       tuntung: [1, 2, 3].map((n) => p(G4 + 'tuntog_' + n + '.png'))
+    },
+    // Discovery sites (side games revealed in the map's mist)
+    sites: {
+      johor: {
+        // Painted with Google Flow (Nano Banana 3), cut out to transparent PNGs.
+        sampan: p(S1 + 'sampan.png'),
+        pirate: p(S1 + 'pirate.png'),
+        rocks: p(S1 + 'rocks.png'),
+        coconuts: p(S1 + 'coconuts.png'),
+        village: p(S1 + 'village.png'),
+        sea: p(S1 + 'sea.jpg'),
+        coast: p(S1 + 'coast.jpg'),
+        batin: p(S1 + 'tok_batin.png'),
+        arrivalVideo: p(S1 + 'arrival.mp4'),
+        routeMap: p(S1 + 'route_map.svg')
+      },
+      origami: {
+        bg: p(S2 + 'bg.jpg'),
+        finale: p(S2 + 'finale.mp4'),   // Flow cutscene (Veo 3.1 Lite) after the game
+        cone: p(S2 + 'cone.png'),
+        pieces: [p(S2 + 'bird.png'), p(S2 + 'star.png'), p(S2 + 'flower.png')],
+        spirit: p(S2 + 'spirit.png'),
+        basket: p(G2 + 'game_basket.png')
+      },
+      gallery: {
+        bg: p(S3 + 'bg.jpg'),
+        finale: p(S3 + 'finale.mp4'),
+        seal: p(S3 + 'seal.png'),
+        carvings: {
+          kuhau: p(S3 + 'kuhau.png'),
+          gajah: p(S3 + 'badi_gajah.png'),
+          gayak: p(S3 + 'gayak.png'),
+          tenung: p(S3 + 'tenung_jerat_harimau.png'),
+          harimau: p(S3 + 'harimau_berantai.png'),
+          beliong: p(S3 + 'puting_beliong.png')
+        }
+      },
+      puja: {
+        bg: p(S4 + 'bg.jpg'),
+        finale: p(S4 + 'finale.mp4'),
+        palace: p(S4 + 'palace.png'),
+        shelter: p(S4 + 'shelter.png'),
+        offering: p(S4 + 'offering.png')
+      },
+      wedding: {
+        bg: p(S5 + 'bg.jpg'),
+        finale: p(S5 + 'finale.mp4'),
+        couple: p(S5 + 'couple.png'),
+        customs: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => p(S5 + 'custom_' + n + '.jpg'))   // the eight customs, in order
+      },
+      healer: {
+        bg: p(S6 + 'bg.jpg'),
+        finale: p(S6 + 'finale.mp4'),
+        objects: {
+          sembuang: p(S6 + 'sembuang.png'),
+          ancak: p(S6 + 'ancak.png'),
+          balai: p(S6 + 'balai.png'),
+          sampan: p(S6 + 'sampan.png')
+        }
+      }
     }
   };
 })();

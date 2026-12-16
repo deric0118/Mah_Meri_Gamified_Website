@@ -158,9 +158,16 @@ window.Games[4] = (function () {
     startPanel.innerHTML = '';
     if (kind === 'intro') {
       startPanel.appendChild(UI.el('div', { class: 'panel-title', text: "Tarian Jo'oh" }));
-      startPanel.appendChild(UI.el('p', { text: 'When a tuntung (bamboo stamper) reaches its glowing ring, press its key or tap the lane.' }));
+      // How to play as short icon steps (same look as the discovery-site cards).
+      const steps = [
+        ['⭕', 'Bamboo stamper reaches its glowing ring?'],
+        ['👆', 'Press its key or tap the lane'],
+        ['🌟', 'Good hits fill the Spirit Harmony'],
+        ['⏳', 'Reach 100% before the 45-second song ends']
+      ];
+      startPanel.appendChild(UI.el('ul', { class: 'how-steps rhythm-steps' }, steps.map(([icon, words]) =>
+        UI.el('li', {}, [UI.el('span', { class: 'how-ico', text: icon, 'aria-hidden': 'true' }), UI.el('span', { text: words })]))));
       startPanel.appendChild(UI.el('div', { class: 'key-row' }, KEY_LABELS.map((k) => UI.el('kbd', { text: k }))));
-      startPanel.appendChild(UI.el('p', { class: 'small', text: 'Perfect and Good hits fill the Spirit Harmony. Reach 100% before the 45-second song ends.' }));
     } else if (kind === 'fail') {
       startPanel.appendChild(UI.el('div', { class: 'panel-title', text: 'The spirits want more!' }));
       startPanel.appendChild(UI.el('p', { text: 'You reached ' + pct + '% Spirit Harmony. Listen to the drum and gong, and try again.' }));

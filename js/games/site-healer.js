@@ -1,0 +1,104 @@
+/* =========================================================================
+   DISCOVERY SITE: Healer's Hall (an exhibit room, not a game)
+   The Mah Meri healing rites are real practices, so this place is only for
+   looking and reading. Four objects stand on plinths: the Sembuang, the
+   Ancak, the Balai (Rumah Semangat) and the Sampan. Open each one to read
+   its stage of the ritual (text from the museum boards, CONTENT.healer);
+   once all four are seen, the hall restores its Spirit Archive entry.
+   ========================================================================= */
+window.Games = window.Games || {};
+window.Games.healer = (function () {
+  // Where each object stands on the painted plinths (% of the stage).
+  const PLINTHS = [[22, 64], [41, 64], [60.5, 64], [78.5, 64]];
+
+  let root, opts, hud, card, seen;
+
+  function mount(host, o) {
+    opts = o;
+    const A = ASSETS.sites.healer;
+    root = SiteKit.stage('site-healer', A.bg);
+    hud = SiteKit.hud(root, 'The Healer\'s Hall');
+    seen = new Set();
+
+    CONTENT.healer.exhibits.forEach((ex, i) => {
+      const [x, y] = PLINTHS[i];
+      const btn = UI.el('button', {
+        class: 'heal-object', style: { left: x + '%', top: y + '%' },
+        'aria-label': 'Look at the ' + ex.name,
+        onclick: () => open(ex, btn)
+      }, [
+        UI.el('img', { src: A.objects[ex.key], alt: '', draggable: 'false' }),
+        UI.el('span', { class: 'heal-tag', text: ex.name })
+      ]);
+      root.appendChild(btn);
+    });
+
+    card = SiteKit.card(root, {
+      image: A.objects.sembuang,
+      kicker: 'The Healer\'s Hall',
+      title: 'A quiet room',
+      text: CONTENT.healer.intro,
+      how: [['👆', 'Tap each object to read about it'], ['🕊️', 'Nothing to win: just look and listen']],
+      button: 'Enter quietly',
+      onGo: () => root.classList.add('open')
+    });
+    host.appendChild(root);
+    renderHud();
+  }
+
+  function open(ex, btn) {
+    if (UI.isBlocked() || !root.classList.contains('open')) return;
+    AudioFX.play('flip');
+    card.show({
+      image: ASSETS.sites.healer.objects[ex.key],
+      kicker: ex.kicker,
+      title: ex.name,
+      text: ex.text,
+      button: 'Back to the hall',
+      onGo: () => {
+        seen.add(ex.key);
+        btn.classList.add('seen');
+        renderHud();
+        if (seen.size === CONTENT.healer.exhibits.length) leaveCard();
+      }
+    });
+  }
+
+  function leaveCard() {
+    AudioFX.play('chime');
+    card.show({
+      image: ASSETS.sites.healer.objects.sampan,
+      kicker: 'All four seen',
+      title: 'Leave the hall',
+      text: CONTENT.healer.outro,
+      button: 'Leave quietly',
+      onGo: () => opts.onComplete({})
+    });
+  }
+
+  function renderHud() {
+    hud.set('Seen ' + seen.size + ' / ' + CONTENT.healer.exhibits.length);
+    hud.progress(seen.size / CONTENT.healer.exhibits.length);
+  }
+
+  // Dev shortcut (?screen=site_healer_play)
+  function simulatePlay() {
+    const tick = () => {
+      if (!root) return;
+      if (!UI.isBlocked()) {
+        const btn = root.querySelector('.site-card:not(.hidden) .site-card-btn');
+        if (btn) btn.click();
+        else { const o = root.querySelector('.heal-object:not(.seen)'); if (o) o.click(); }
+      }
+      setTimeout(tick, 400);
+    };
+    tick();
+  }
+
+  function unmount() {
+    if (root) root.remove();
+    root = null;
+  }
+
+  return { mount, unmount, simulatePlay };
+})();

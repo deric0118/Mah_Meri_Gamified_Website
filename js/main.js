@@ -550,12 +550,15 @@
   }
 
   /* ============================ Map ============================ */
-  function goMap() {
+  // deferReveal: a dialogue is about to play on the map, so newly unlocked
+  // discovery sites lift their mist after it ends instead of behind it.
+  function goMap(deferReveal) {
     unmountGame();
     showView('map-screen');
     updatePins();
     AudioFX.setAmbience(CONTENT.ambience.map);
     prefetchAct(State.nextAct()); // the player's next stop loads while they look at the map
+    if (deferReveal !== true) revealNewSites();
   }
 
   function updatePins() {
@@ -575,6 +578,117 @@
       }
     }
     $('map-screen').classList.toggle('festival', !!State.data.finished);
+    updateSitePins();
+  }
+
+  /* ============================ Discovery sites ============================ */
+  // Side games hidden in the map's mist. Each one appears after its act and
+  // restores its own Spirit Archive treasures. Pins are built from CONTENT.sites.
+  const siteById = (id) => CONTENT.sites.find((s) => s.id === id);
+
+  function buildSitePins() {
+    const cover = document.querySelector('#map-screen .map-cover');
+    CONTENT.sites.forEach((site) => {
+      const pos = { left: site.pos.left + '%', top: site.pos.top + '%' };
+      cover.appendChild(UI.el('div', { class: 'site-fog', id: 'fog-' + site.id, style: pos, 'aria-hidden': 'true' }));
+      const pin = UI.el('button', { class: 'map-pin site-pin', id: 'pin-site-' + site.id, style: pos, onclick: () => trySite(site.id) }, [
+        UI.el('span', { class: 'pin-glow' }),
+        UI.el('span', { class: 'pin-marker' }),
+        UI.el('span', { class: 'pin-badge' }),
+        UI.el('span', { class: 'pin-label' })
+      ]);
+      cover.appendChild(pin);
+    });
+  }
+
+  function updateSitePins() {
+    CONTENT.sites.forEach((site) => {
+      const pin = $('pin-site-' + site.id);
+      const fog = $('fog-' + site.id);
+      if (!pin) return;
+      const open = State.isSiteUnlocked(site);
+      // Until the reveal animation has played, an unlocked site still sits in its mist.
+      const misted = !open || !State.isSiteSeen(site.id);
+      pin.classList.toggle('misted', misted);
+      pin.classList.toggle('active', !misted && !State.isSiteDone(site.id));
+      pin.classList.toggle('completed', State.isSiteDone(site.id));
+      pin.querySelector('.pin-marker').textContent = misted ? '?' : site.icon;
+      pin.querySelector('.pin-badge').textContent = State.isSiteDone(site.id) ? '✓' : '';
+      pin.querySelector('.pin-label').textContent = misted ? 'Hidden in the mist' : site.name;
+      pin.setAttribute('aria-label', misted ? 'A place hidden in the mist' : site.name + ': ' + site.game);
+      fog.classList.toggle('lifted', !misted);
+    });
+  }
+
+  // Lift the mist over every site that has just been unlocked, one after another.
+  const revealPending = new Set();
+  function revealNewSites() {
+    const fresh = CONTENT.sites.filter((s) => State.isSiteUnlocked(s) && !State.isSiteSeen(s.id) && !revealPending.has(s.id));
+    fresh.forEach((site, i) => {
+      revealPending.add(site.id);
+      setTimeout(() => {
+        revealPending.delete(site.id);
+        if (currentView !== 'map-screen') return; // tried again on the next visit to the map
+        State.markSiteSeen(site.id);
+        const pin = $('pin-site-' + site.id);
+        pin.classList.add('revealing');
+        pin.addEventListener('animationend', () => pin.classList.remove('revealing'), { once: true });
+        updateSitePins();
+        AudioFX.play('chime');
+        UI.toast('The mist lifts… New place discovered: ' + site.name + '!', 3600);
+      }, 600 + i * 2400);
+    });
+  }
+
+  function trySite(id) {
+    if (Dialogue.isOpen() || UI.isBlocked()) return;
+    const site = siteById(id);
+    const pin = $('pin-site-' + id);
+    if (!State.isSiteUnlocked(site)) {
+      AudioFX.play('wrong');
+      UI.toast('The mist still hides this place. Finish ' + CONTENT.actNames[site.afterAct] + ' first.');
+      pin.classList.remove('shake'); void pin.offsetWidth; pin.classList.add('shake');
+      pin.addEventListener('animationend', () => pin.classList.remove('shake'), { once: true });
+      return;
+    }
+    AudioFX.play('click');
+    launchSiteGame(site);
+  }
+
+  function launchSiteGame(site) {
+    const game = window.Games && window.Games[site.id];
+    if (!game) { UI.toast('This place is not open yet.'); return; }
+    Preload.assets(Object.values((ASSETS.sites && ASSETS.sites[site.id]) || {}), true);
+    mountGame(game, site.ambience, (stats) => completeSite(site, stats), site.intro);
+  }
+
+  function completeSite(site, stats) {
+    const firstTime = !State.isSiteDone(site.id);
+    State.completeSite(site.id);
+    const r = site.reward;
+    const showReward = () => {
+      AudioFX.play('victory');
+      UI.result({
+        kicker: site.name + ' · ' + site.game,
+        title: r.title,
+        text: r.text + (r.statsText ? ' ' + r.statsText(stats || {}) : ''),
+        images: r.images,
+        button: 'Return to Map',
+        onClose: () => {
+          goMap(true);
+          if (firstTime && site.outro) Dialogue.start(site.outro, revealNewSites);
+          else revealNewSites();
+        }
+      });
+    };
+    // Arrival words play over the cutscene's last frame (or over the game if there is none).
+    const arrive = () => (site.arrival ? Dialogue.start(site.arrival, showReward) : showReward());
+    if (site.cutscene) {
+      unmountGame();
+      playCutscenes([site.cutscene], arrive, { keepLastFrame: true, subtitles: [site.cutsceneSubtitles || null] });
+    } else {
+      arrive();
+    }
   }
 
   function tryAct(n) {
@@ -605,13 +719,19 @@
     const game = window.Games && window.Games[n];
     if (!game) { UI.toast('This act is not available yet.'); return; }
     prefetchAct(n, true);
+    mountGame(game, CONTENT.ambience[n], () => completeAct(n), intro);
+  }
+
+  // Shared by the acts and the discovery sites.
+  function mountGame(game, ambience, onComplete, intro) {
     unmountGame();
     showView('game-stage-screen');
     const host = $('game-container-inner');
     host.innerHTML = '';
     activeGame = game;
-    AudioFX.setAmbience(CONTENT.ambience[n]);
-    game.mount(host, { onComplete: () => completeAct(n) });
+    AudioFX.setAmbience(ambience);
+    game.mount(host, { onComplete: onComplete });
+    if (window.Display && Display.updateHudClear) requestAnimationFrame(Display.updateHudClear);
     // Moyang speaks over the scene; the games ignore input while a dialogue is open.
     if (intro) Dialogue.start(intro);
   }
@@ -676,8 +796,9 @@
     const actEndAudio = ACT_END_AUDIO;
 
     const returnToMapAndOutro = () => {
-      goMap();
-      if (!firstTime && n !== 4) return;
+      const outroPlays = firstTime || n === 4;
+      goMap(outroPlays);
+      if (!outroPlays) return;
       const outro = n === 4 ? CONTENT.dialogues.ending : CONTENT.dialogues['act' + n + '_outro'];
       Dialogue.start(outro, () => {
         if (n === 4) {
@@ -685,6 +806,8 @@
         } else {
           UI.toast('New location unlocked: ' + CONTENT.actNames[n + 1]);
         }
+        // Discovery sites lift their mist once the toast has had a moment.
+        setTimeout(revealNewSites, n === 4 ? 0 : 2400);
       });
     };
 
@@ -718,7 +841,29 @@
 
   /* ============================ Museum ============================ */
   function isMuseumUnlocked(item) {
+    if (item.site) return State.isSiteDone(item.site);
     return item.act === 0 || State.isCompleted(item.act);
+  }
+
+  // Where a treasure comes from, for the Archive card subtitle and the locked hint.
+  function museumSourceLabel(item, open) {
+    if (item.site) {
+      const site = siteById(item.site);
+      const name = State.isSiteUnlocked(site) ? site.name : 'A place in the mist';
+      return open ? site.name : 'Locked · ' + name;
+    }
+    if (item.act === 0) return 'Prologue';
+    return open ? CONTENT.actNames[item.act] : 'Locked · ' + CONTENT.actNames[item.act];
+  }
+
+  function museumLockedHint(item) {
+    if (item.site) {
+      const site = siteById(item.site);
+      return State.isSiteUnlocked(site)
+        ? 'Play ' + site.game + ' at ' + site.name + ' to restore this treasure.'
+        : 'This treasure lies in the mist. Finish ' + CONTENT.actNames[site.afterAct] + ' to find where it hides.';
+    }
+    return 'Complete ' + CONTENT.actNames[item.act] + ' to restore this treasure.';
   }
 
   function openArchive() {
@@ -740,7 +885,7 @@
     document.querySelectorAll('.museum-tabs .tab').forEach((b) =>
       b.classList.toggle('active', b.dataset.tab === museumTab));
     // Tabs only matter once a treasure is open; hide them on the grid.
-    document.querySelector('#archive-modal .museum-tabs').classList.toggle('hidden', !museumOpenId || museumOpenId === 'carvings');
+    document.querySelector('#archive-modal .museum-tabs').classList.toggle('hidden', !museumOpenId || isBook(items.find((i) => i.id === museumOpenId)));
 
     if (museumOpenId) {
       grid.classList.add('hidden');
@@ -759,7 +904,7 @@
         onclick: () => {
           if (!open) {
             AudioFX.play('wrong');
-            UI.toast('Complete ' + CONTENT.actNames[item.act] + ' to restore this treasure.');
+            UI.toast(museumLockedHint(item), 3400);
             return;
           }
           AudioFX.play('flip');
@@ -769,7 +914,7 @@
       }, [
         UI.el('div', { class: 'museum-thumb' }, [UI.el('img', { src: item.img, alt: '', loading: 'lazy' })]),
         UI.el('div', { class: 'museum-name', text: open ? item.name : '???' }),
-        UI.el('div', { class: 'museum-act', text: item.act === 0 ? 'Prologue' : (open ? CONTENT.actNames[item.act] : 'Locked · ' + CONTENT.actNames[item.act]) })
+        UI.el('div', { class: 'museum-act' + (item.site ? ' from-site' : ''), text: museumSourceLabel(item, open) })
       ]);
       grid.appendChild(card);
     });
@@ -780,9 +925,22 @@
     if (sc) sc.scrollTop = 0;
   }
 
-  // Step to the previous (-1) or next (+1) carving, wrapping around the list.
+  // An Archive entry shown as an open book: Carving Motifs (the Act III cards)
+  // or any entry with its own `book` of pages ({ key, name, img, realImg, story }).
+  const isBook = (item) => !!item && (item.gallery || item.book);
+  function bookPages(item) {
+    if (item.book) return item.book;
+    return Object.keys(CONTENT.cards).map((k) => {
+      const c = CONTENT.cards[k];
+      return { key: k, name: c.realName || c.name, img: ASSETS.act3.cards[k], realImg: c.realImg, story: c.story || c.note };
+    });
+  }
+
+  // Step to the previous (-1) or next (+1) page of the open book, wrapping around.
   function stepCarving(dir) {
-    const keys = Object.keys(CONTENT.cards);
+    const item = CONTENT.museum.find((i) => i.id === museumOpenId);
+    if (!isBook(item)) return;
+    const keys = bookPages(item).map((p) => p.key);
     const i = keys.indexOf(museumCarvingKey);
     if (i < 0) return;
     AudioFX.play('flip');
@@ -790,54 +948,51 @@
     renderMuseum();
   }
 
-  // Carving Motifs as an open book: index of carvings on the left page,
-  // the selected carving's entry on the right page with back / forth buttons.
+  // Index of pages on the left, the chosen page on the right with back / forth buttons.
   function renderCarvingBook(item) {
     const detail = $('museum-detail');
-    const keys = Object.keys(CONTENT.cards);
-    if (!CONTENT.cards[museumCarvingKey]) museumCarvingKey = keys[0];
+    const pages = bookPages(item);
+    const keys = pages.map((p) => p.key);
+    if (!keys.includes(museumCarvingKey)) museumCarvingKey = keys[0];
     const key = museumCarvingKey;
-    const c = CONTENT.cards[key];
-    const title = c.realName || c.name;
+    const page = pages[keys.indexOf(key)];
+    const what = item.book ? 'page' : 'carving';
     const back = UI.el('button', { class: 'btn-ghost btn-small', text: '← All treasures', onclick: () => { AudioFX.play('click'); museumOpenId = null; museumCarvingKey = null; renderMuseum(); } });
 
-    const index = UI.el('div', { class: 'book-index' }, keys.map((k) => {
-      const ck = CONTENT.cards[k];
-      return UI.el('button', {
-        class: 'book-thumb' + (k === key ? ' active' : ''),
-        'aria-label': ck.realName || ck.name,
-        'aria-pressed': k === key ? 'true' : 'false',
-        onclick: () => { if (k === key) return; AudioFX.play('flip'); museumCarvingKey = k; renderMuseum(); }
-      }, [
-        UI.el('img', { src: ASSETS.act3.cards[k], alt: '' }),
-        UI.el('span', { text: ck.realName || ck.name })
-      ]);
-    }));
+    const index = UI.el('div', { class: 'book-index' }, pages.map((p) => UI.el('button', {
+      class: 'book-thumb' + (p.key === key ? ' active' : ''),
+      'aria-label': p.name,
+      'aria-pressed': p.key === key ? 'true' : 'false',
+      onclick: () => { if (p.key === key) return; AudioFX.play('flip'); museumCarvingKey = p.key; renderMuseum(); }
+    }, [
+      UI.el('img', { src: p.img, alt: '' }),
+      UI.el('span', { text: p.name })
+    ])));
     const left = UI.el('div', { class: 'book-page book-left' }, [
       UI.el('h3', { class: 'book-title', text: item.name }),
-      UI.el('p', { class: 'book-hint', text: 'Choose a carving to read its story' }),
+      UI.el('p', { class: 'book-hint', text: item.book ? 'Choose a page to read' : 'Choose a carving to read its story' }),
       UI.el('div', { class: 'book-rule' }),
       index,
       UI.el('p', { class: 'book-folio', text: 'The Spirit Archive' })
     ]);
 
     const figs = [UI.el('figure', {}, [
-      UI.el('img', { src: ASSETS.act3.cards[key], alt: title + ' illustration' }),
-      UI.el('figcaption', { text: '2D illustration' })
+      UI.el('img', { src: page.img, alt: page.name + ' illustration' }),
+      UI.el('figcaption', { text: 'Illustration' })
     ])];
-    if (c.realImg) figs.push(UI.el('figure', {}, [
-      UI.el('img', { src: c.realImg, alt: 'Real Mah Meri carving of ' + title }),
-      UI.el('figcaption', { text: 'Real carving' })
+    if (page.realImg) figs.push(UI.el('figure', {}, [
+      UI.el('img', { src: page.realImg, alt: 'Photo: ' + page.name }),
+      UI.el('figcaption', { text: item.book ? 'At the Mah Meri Cultural Village' : 'Real carving' })
     ]));
     const right = UI.el('div', { class: 'book-page book-right' }, [
-      UI.el('h3', { class: 'book-entry-title', text: title }),
+      UI.el('h3', { class: 'book-entry-title', text: page.name }),
       UI.el('div', { class: 'book-rule' }),
       UI.el('div', { class: 'book-figs' }, figs),
-      UI.el('p', { class: 'book-story', text: c.story || c.note }),
+      UI.el('p', { class: 'book-story', text: page.story }),
       UI.el('div', { class: 'book-nav' }, [
-        UI.el('button', { class: 'book-nav-btn', 'aria-label': 'Previous carving', text: '‹', onclick: () => stepCarving(-1) }),
+        UI.el('button', { class: 'book-nav-btn', 'aria-label': 'Previous ' + what, text: '‹', onclick: () => stepCarving(-1) }),
         UI.el('span', { class: 'book-count', text: (keys.indexOf(key) + 1) + ' / ' + keys.length }),
-        UI.el('button', { class: 'book-nav-btn', 'aria-label': 'Next carving', text: '›', onclick: () => stepCarving(1) })
+        UI.el('button', { class: 'book-nav-btn', 'aria-label': 'Next ' + what, text: '›', onclick: () => stepCarving(1) })
       ])
     ]);
 
@@ -848,7 +1003,7 @@
   function renderMuseumDetail(item) {
     const detail = $('museum-detail');
     detail.innerHTML = '';
-    if (item.gallery) { renderCarvingBook(item); return; }
+    if (isBook(item)) { renderCarvingBook(item); return; }
     const text = museumTab === 'history' ? item.history : item.myth;
     const back = UI.el('button', { class: 'btn-ghost btn-small', text: '← All treasures', onclick: () => { AudioFX.play('click'); museumOpenId = null; museumCarvingKey = null; renderMuseum(); } });
     const textChildren = [
@@ -1029,6 +1184,13 @@
     }
     const m = /^act([1-4])$/.exec(s);
     if (m) { launchMiniGame(Number(m[1])); return true; }
+    // ?screen=site_johor opens a discovery-site game; ?screen=site_johor_play also auto-pilots it.
+    const sm = /^site_([a-z]+)(_play)?$/.exec(s);
+    if (sm && siteById(sm[1])) {
+      launchSiteGame(siteById(sm[1]));
+      if (sm[2]) setTimeout(() => { const g = window.Games[sm[1]]; if (g && g.simulatePlay) g.simulatePlay(); }, 250);
+      return true;
+    }
     if (s === 'museum') { goMap(); openArchive(); return true; }
     if (s === 'museum_myths') { goMap(); openArchive(); switchMuseumTab('myths'); return true; }
     if (s === 'portal') { goMap(); openPortal(); return true; }
@@ -1039,10 +1201,14 @@
   document.addEventListener('DOMContentLoaded', () => {
     State.load();
     // DEBUG: ?unlock=all marks every act complete and unlocks the whole archive (saved to localStorage).
-    if (new URLSearchParams(location.search).get('unlock') === 'all') {
+    const unlock = new URLSearchParams(location.search).get('unlock');
+    if (unlock === 'all' || unlock === 'sites') {
       State.data.seenPrologue = true;
       for (let n = 1; n <= 4; n++) State.completeAct(n);
     }
+    // DEBUG: ?unlock=sites also finishes every discovery site.
+    if (unlock === 'sites') CONTENT.sites.forEach((s) => State.completeSite(s.id));
+    buildSitePins();
     // Sound always starts ON when the website opens; muting only lasts for the current visit.
     State.data.muted = false;
     State.save();

@@ -50,7 +50,7 @@ window.Games[3] = (function () {
     }
   }
 
-  function playVoice(src, onDone, mustListenFirst) {
+  function playVoice(src, onDone, mustListenFirst, clip) {
     stopVoice();
     if (!src || (window.State && window.State.data.muted)) {
       if (onDone) onDone();
@@ -87,13 +87,15 @@ window.Games[3] = (function () {
     };
 
     activeSkipHandler = () => finish();
+    if (window.clipVoice) window.clipVoice(audio, clip, () => finish());
     audio.onended = () => finish();
     audio.onerror = () => finish('Failed to load audio file:');
 
     audio.onloadedmetadata = () => {
       if (audio.duration && isFinite(audio.duration)) {
         clearTimeout(voiceFallbackTimer);
-        voiceFallbackTimer = setTimeout(() => finish(), (audio.duration + 0.8) * 1000);
+        const len = clip && clip.end ? Math.min(clip.end, audio.duration) : audio.duration;
+        voiceFallbackTimer = setTimeout(() => finish(), (len + 0.8) * 1000);
       }
     };
 
@@ -613,7 +615,7 @@ window.Games[3] = (function () {
     playVoice(entry.audio, () => {
       setChiselLocked(false);
       if (onAudioEnd) onAudioEnd();
-    }, true);
+    }, true, entry.audioClip);
   }
 
   function reveal() {
