@@ -106,7 +106,24 @@
         coast: p(S1 + 'coast.jpg'),
         batin: p(S1 + 'tok_batin.png'),
         arrivalVideo: p(S1 + 'arrival.mp4'),
-        routeMap: p(S1 + 'route_map.svg')
+        routeMap: p(S1 + 'route_map.svg'),
+        // Moyang & Tok Batin voice lines (assets/audio/Site 1 Escape from Johor)
+        voice: {
+          intro1: v(S1 + 'site1_intro1.mp3'),
+          intro2: v(S1 + 'site1_intro2.mp3'),
+          cutscene: v(S1 + 'site1_cutscene.mp3'),
+          arrival1: v(S1 + 'site1_arrival1.mp3'),
+          arrival2: v(S1 + 'site1_arrival2.mp3'),
+          arrival3: v(S1 + 'site1_arrival3.mp3'),
+          outro: v(S1 + 'site1_outro.mp3'),
+          // stop banners read aloud as the sampan passes each village
+          batupahat: v(S1 + 'site1_batupahat.mp3'),
+          muar: v(S1 + 'site1_muar.mp3'),
+          melaka: v(S1 + 'site1_melaka.mp3'),
+          kualalinggi: v(S1 + 'site1_kualalinggi.mp3'),
+          sungaisepang: v(S1 + 'site1_sungaisepang.mp3'),
+          pulaucarey: v(S1 + 'site1_pulaucarey.mp3')
+        }
       },
       origami: {
         bg: p(S2 + 'bg.jpg'),
@@ -114,7 +131,13 @@
         cone: p(S2 + 'cone.png'),
         pieces: [p(S2 + 'bird.png'), p(S2 + 'star.png'), p(S2 + 'flower.png')],
         spirit: p(S2 + 'spirit.png'),
-        basket: p(G2 + 'game_basket.png')
+        basket: p(G2 + 'game_basket.png'),
+        voice: {
+          intro1: v(S2 + 'site2_intro1.mp3'),
+          intro2: v(S2 + 'site2_intro2.mp3'),
+          cutscene: v(S2 + 'site2_cutscene.mp3'),
+          outro: v(S2 + 'site2_outro.mp3')
+        }
       },
       gallery: {
         bg: p(S3 + 'bg.jpg'),
@@ -127,6 +150,12 @@
           tenung: p(S3 + 'tenung_jerat_harimau.png'),
           harimau: p(S3 + 'harimau_berantai.png'),
           beliong: p(S3 + 'puting_beliong.png')
+        },
+        voice: {
+          intro1: v(S3 + 'site3_intro1.mp3'),
+          intro2: v(S3 + 'site3_intro2.mp3'),
+          cutscene: v(S3 + 'site3_cutscene.mp3'),
+          outro: v(S3 + 'site3_outro.mp3')
         }
       },
       puja: {

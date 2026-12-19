@@ -434,22 +434,23 @@
         pos: { left: 62.5, top: 71 },
         ambience: 'sea',
         intro: [
-          m('Long before Pulau Carey, the elders say our people lived at Johor Lama. When the old Sultan died, robbers and pirates roamed, and families fled by land and by sea.', 'speak'),
-          m('Take the sampan and follow their sea road up the Straits of Malacca. Steer up and down, dodge the rocks and pirate boats, and gather coconuts for the long journey.', 'stand')
+          m('Long before Pulau Carey, the elders say our people lived at Johor Lama. When the old Sultan died, robbers and pirates roamed, and families fled by land and by sea.', 'speak', S.johor.voice.intro1),
+          m('Take the sampan and follow their sea road up the Straits of Malacca. Steer up and down, dodge the rocks and pirate boats, and gather coconuts for the long journey.', 'stand', S.johor.voice.intro2)
         ],
         // Arrival at Pulau Carey: the cutscene, then these words over its last frame, then the reward.
         cutscene: S.johor.arrivalVideo,
         cutsceneSubtitles: ['Pulau Carey at last: the end of the old sea road from Johor.'],
+        cutsceneAudio: { file: S.johor.voice.cutscene, original: 7, target: 7 },
         arrival: [
-          m('We have reached Pulau Carey, my child. Look, the Tok Batin is waiting at the jetty to welcome us home.', 'speak'),
-          { speaker: 'Tok Batin', avatar: S.johor.batin,
+          m('We have reached Pulau Carey, my child. Look, the Tok Batin is waiting at the jetty to welcome us home.', 'speak', S.johor.voice.arrival1),
+          { speaker: 'Tok Batin', avatar: S.johor.batin, audio: S.johor.voice.arrival2,
             text: 'Welcome home to Pulau Carey. I am the Tok Batin, the headman of this village. I look after the safety and welfare of every family here, and I guard our ways from harmful outside influences.' },
-          { speaker: 'Tok Batin', avatar: S.johor.batin,
+          { speaker: 'Tok Batin', avatar: S.johor.batin, audio: S.johor.voice.arrival3,
             text: 'Beside me works the Halak, who protects the health of the whole village. Both of us are usually chosen from the men over thirty: family men who can carry responsibility.' }
         ],
         // Played on the map the first time the site is finished.
         outro: [
-          m('You followed the old sea road, and three treasures have returned to the Spirit Archive: the Journey from Johor, Batin and Halak, and the Orang Asli. Open the Archive to read them.', 'speak')
+          m('You followed the old sea road, and three treasures have returned to the Spirit Archive: the Journey from Johor, Batin and Halak, and the Orang Asli. Open the Archive to read them.', 'speak', S.johor.voice.outro)
         ],
         reward: {
           title: 'The Old Sea Route Sailed',
@@ -467,14 +468,16 @@
         pos: { left: 78, top: 30 },
         ambience: 'hut',
         intro: [
-          m('The mist has lifted from the Origami Pavilion. Here our weavers fold fresh nipah palm leaves into birds, stars and flowers.', 'speak'),
-          m('Once, our village covered a single cone with 8,888 of them. Let us fill a cone together, my child.', 'stand')
+          m('The mist has lifted from the Origami Pavilion. Here our weavers fold fresh nipah palm leaves into birds, stars and flowers.', 'speak', S.origami.voice.intro1),
+          m('Once, our village covered a single cone with 8,888 of them. Let us fill a cone together, my child.', 'stand', S.origami.voice.intro2)
         ],
         // Played when the game is finished, before the reward.
         cutscene: S.origami.finale,
         cutsceneSubtitles: ['The cone stands full: 8,888 folds of nipah palm.'],
+        // Recording is 8.12 s over an 8.00 s clip; slight speed-up keeps the last word from clipping.
+        cutsceneAudio: { file: S.origami.voice.cutscene, original: 8.2, target: 7.7 },
         outro: [
-          m('Three more treasures rest in the Spirit Archive: Palm-leaf Origami, the Nipah Headdress and Tempok, and the Bujam Berduri.', 'speak')
+          m('Three more treasures rest in the Spirit Archive: Palm-leaf Origami, the Nipah Headdress and Tempok, and the Bujam Berduri.', 'speak', S.origami.voice.outro)
         ],
         reward: {
           title: 'The Cone Is Full',
@@ -491,14 +494,15 @@
         pos: { left: 83, top: 70 },
         ambience: 'bench',
         intro: [
-          m('Across the water stands the Spirit Gallery, home of carvings honoured far beyond our island.', 'speak'),
-          m('But a wind has blown through and scattered every name. Help me give each spirit its name again.', 'stand')
+          m('Across the water stands the Spirit Gallery, home of carvings honoured far beyond our island.', 'speak', S.gallery.voice.intro1),
+          m('But a wind has blown through and scattered every name. Help me give each spirit its name again.', 'stand', S.gallery.voice.intro2)
         ],
         // Played when the game is finished, before the reward.
         cutscene: S.gallery.finale,
         cutsceneSubtitles: ['Every spirit has its name again, and the gallery keeps watch.'],
+        cutsceneAudio: { file: S.gallery.voice.cutscene, original: 6, target: 6 },
         outro: [
-          m('The gallery is in order. Spirits of the Gallery, the Seal of Excellence, and Carving Woods and Tools now rest in the Spirit Archive.', 'speak')
+          m('The gallery is in order. Spirits of the Gallery, the Seal of Excellence, and Carving Woods and Tools now rest in the Spirit Archive.', 'speak', S.gallery.voice.outro)
         ],
         reward: {
           title: 'The Gallery Restored',
@@ -715,12 +719,12 @@
         text: 'Elders say the Mah Meri once lived at Johor Lama (Kota Linggi). When Sultan Mahmud died, they fled from robbers and pirates.'
       },
       stops: [
-        { name: 'Batu Pahat', text: 'Some fled overland, others by sea. The beaches of Batu Pahat were one of their first resting places.' },
-        { name: 'Muar', text: '"Mah Meri" means forest people. As fishermen by the sea, they also became known as the sea people.' },
-        { name: 'Melaka', text: 'The Mah Meri belong to the Senoi group of the Orang Asli. Their language is part of the Mon-Khmer family.' },
-        { name: 'Kuala Linggi', text: 'Wherever they rested, they kept their belief: forest and sea have souls, and the Moyang (ancestor spirits) can bring good or harm.' },
-        { name: 'Sungai Sepang', text: 'On past Sungai Lukut, Sungai Sepang and Sungai Rawang, one group headed inland towards Tanjung Sepat.' },
-        { name: 'Pulau Carey', text: 'Journey\'s end. Today most Mah Meri live on Pulau Carey, between the mangroves and the sea.' }
+        { name: 'Batu Pahat', audio: S.johor.voice.batupahat, text: 'Some fled overland, others by sea. The beaches of Batu Pahat were one of their first resting places.' },
+        { name: 'Muar', audio: S.johor.voice.muar, text: '"Mah Meri" means forest people. As fishermen by the sea, they also became known as the sea people.' },
+        { name: 'Melaka', audio: S.johor.voice.melaka, text: 'The Mah Meri belong to the Senoi group of the Orang Asli. Their language is part of the Mon-Khmer family.' },
+        { name: 'Kuala Linggi', audio: S.johor.voice.kualalinggi, text: 'Wherever they rested, they kept their belief: forest and sea have souls, and the Moyang (ancestor spirits) can bring good or harm.' },
+        { name: 'Sungai Sepang', audio: S.johor.voice.sungaisepang, text: 'On past Sungai Lukut, Sungai Sepang and Sungai Rawang, one group headed inland towards Tanjung Sepat.' },
+        { name: 'Pulau Carey', audio: S.johor.voice.pulaucarey, text: 'Journey\'s end. Today most Mah Meri live on Pulau Carey, between the mangroves and the sea.' }
       ]
     },
 

@@ -19,7 +19,7 @@ window.Games.johor = (function () {
   const LANTERNS = 3;
   const STEER_SPEED = 900;             // px/s when steering with the keyboard
   const HARBOUR = 6;                   // seconds of calm water at each stop
-  const BANNER_MS = 6500;              // how long a stop's story stays up (the calm lasts HARBOUR s)
+  const BANNER_MS = 10000;             // how long a stop's story stays up while Moyang narrates it
   const SINK = 2.2;                    // seconds before a lost stretch restarts
   // The painted coastline strip: which band of the picture to use (fractions of its
   // height), where its surf line sits inside that band, the tile width, and a soft top edge.
@@ -53,6 +53,39 @@ window.Games.johor = (function () {
   let art, hud, card, banner, bannerTimer, mini;
   let mode, phase, phaseT, leg, legT, worldX, speed, lanterns, invuln, shake, coconuts, legNuts;
   let player, targetY, keys, objects, wake, spawn, warnings, villages, autopilot, t;
+  let voice = null, voicePlaying = false, voicePaused = false;
+
+  // Moyang narrates each coastal stop as the sampan passes its village.
+  function speak(src) {
+    hush();
+    if (!src || (window.State && State.data.muted)) return;
+    const a = (window.AudioFX && AudioFX.getNarrationEl) ? AudioFX.getNarrationEl() : new Audio();
+    a.pause();
+    a.src = window.Preload ? Preload.src(src) : src;
+    a.currentTime = 0;
+    a.playbackRate = 1;
+    a.muted = false;
+    voice = a;
+    voicePlaying = true;
+    voicePaused = false;
+    const done = () => { if (voice === a) voicePlaying = false; };
+    a.onended = done;
+    a.onerror = done;
+    const p = a.play();
+    if (p && p.catch) p.catch(done);
+  }
+
+  function hush() {
+    voicePlaying = false;
+    voicePaused = false;
+    if (!voice) return;
+    voice.onended = null;
+    voice.onerror = null;
+    voice.pause();
+    voice.removeAttribute('src');
+    voice.load();
+    voice = null;
+  }
 
   /* ------------------------------ setup ------------------------------ */
   function mount(host, o) {
@@ -248,6 +281,7 @@ window.Games.johor = (function () {
     AudioFX.play('chime');
     villages.push({ wx: worldX + W + 160, name: last ? 'Batin\'s Jetty' : stop.name });
     showBanner(last ? 'Journey\'s end · Pulau Carey' : 'Stop ' + (leg + 1) + ' of ' + LEGS.length, stop.name, stop.text);
+    speak(stop.audio);
     renderMiniMap();
   }
 
@@ -260,6 +294,7 @@ window.Games.johor = (function () {
 
   // All lanterns out: the family turns back and the stretch starts again on its own.
   function loseStretch() {
+    hush();
     mode = 'sinking';
     phaseT = 0;
     coconuts -= legNuts; // the bundles from this stretch were lost overboard
@@ -294,6 +329,13 @@ window.Games.johor = (function () {
     lastT = now;
     // Freeze while Moyang talks, a modal is open or the phone is in portrait.
     const paused = UI.isBlocked() || document.hidden;
+    if (paused && voice && !voice.paused) {
+      voice.pause();
+      voicePaused = true;
+    } else if (!paused && voice && voicePaused) {
+      voicePaused = false;
+      if (!window.State || !State.data.muted) voice.play().catch(() => { voicePlaying = false; });
+    }
     if (!paused) {
       t += dt;
       if (mode === 'sail') update(dt);
@@ -339,7 +381,11 @@ window.Games.johor = (function () {
     renderMiniMap();
     if (lanterns <= 0) { loseStretch(); return; }
     if (phase === 'open' && legT >= L.dur) reachStop();
-    else if (phase === 'harbour' && phaseT >= HARBOUR) nextLeg();
+    else if (phase === 'harbour' && phaseT >= HARBOUR) {
+      // On the final stop (Pulau Carey), let Moyang finish speaking before the arrival cutscene begins.
+      const waitVoice = leg === LEGS.length - 1 && voicePlaying && phaseT < 11;
+      if (!waitVoice) nextLeg();
+    }
   }
 
   function steer(dt) {
@@ -823,6 +869,7 @@ window.Games.johor = (function () {
   }
 
   function unmount() {
+    hush();
     cancelAnimationFrame(raf);
     (timers || []).forEach(clearTimeout);
     timers = [];
