@@ -510,6 +510,10 @@
   function onStartPressed() {
     AudioFX.unlock();
     AudioFX.play('chime');
+    // DEBUG ?unlock=all / ?unlock=sites: keep the unlocked save and go straight to the map
+    // (a new journey would wipe it).
+    const unlock = new URLSearchParams(location.search).get('unlock');
+    if (unlock === 'all' || unlock === 'sites') { continueJourney(); return; }
     beginNewJourney();
   }
 
@@ -658,7 +662,14 @@
   function launchSiteGame(site) {
     const game = window.Games && window.Games[site.id];
     if (!game) { UI.toast('This place is not open yet.'); return; }
-    Preload.assets(Object.values((ASSETS.sites && ASSETS.sites[site.id]) || {}), true);
+    // Site art and voice lines, including nested groups (carvings, objects, voice).
+    const files = [];
+    Object.values((ASSETS.sites && ASSETS.sites[site.id]) || {}).forEach((x) => {
+      if (typeof x === 'string') files.push(x);
+      else if (Array.isArray(x)) files.push(...x);
+      else if (x) files.push(...Object.values(x));
+    });
+    Preload.assets(files, true);
     mountGame(game, site.ambience, (stats) => completeSite(site, stats), site.intro);
   }
 
@@ -685,7 +696,7 @@
     const arrive = () => (site.arrival ? Dialogue.start(site.arrival, showReward) : showReward());
     if (site.cutscene) {
       unmountGame();
-      playCutscenes([site.cutscene], arrive, { keepLastFrame: true, subtitles: [site.cutsceneSubtitles || null] });
+      playCutscenes([site.cutscene], arrive, { keepLastFrame: true, subtitles: [site.cutsceneSubtitles || null], audio: [site.cutsceneAudio || null] });
     } else {
       arrive();
     }

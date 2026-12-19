@@ -1,13 +1,15 @@
 /* =========================================================================
-   ASSETS: every image / video path used by the game, in one place.
+   ASSETS: every image / video / site voice path used by the game, in one place.
    Keep the exact filename case (.PNG vs .png). Local Windows servers ignore
    case, but GitHub Pages / Netlify / Vercel (Linux) do not.
    ========================================================================= */
 (function () {
   const IMG = 'assets/images/';
   const CUT = 'assets/cutscenes/';
+  const AUD = 'assets/audio/';
   const p = (path) => encodeURI(IMG + path);
   const c = (path) => encodeURI(CUT + path);
+  const v = (path) => encodeURI(AUD + path);
 
   const G1 = 'Game 1 Collect Material/';
   const G2 = 'Game 2 Weaving/';
@@ -132,13 +134,26 @@
         finale: p(S4 + 'finale.mp4'),
         palace: p(S4 + 'palace.png'),
         shelter: p(S4 + 'shelter.png'),
-        offering: p(S4 + 'offering.png')
+        offering: p(S4 + 'offering.png'),
+        // Moyang's voice lines (assets/audio/Site 4 Beach Altar)
+        voice: {
+          intro1: v(S4 + 'site4_intro1.mp3'),
+          intro2: v(S4 + 'site4_intro2.mp3'),
+          cutscene: v(S4 + 'site4_cutscene.mp3'),
+          outro: v(S4 + 'site4_outro.mp3')
+        }
       },
       wedding: {
         bg: p(S5 + 'bg.jpg'),
         finale: p(S5 + 'finale.mp4'),
         couple: p(S5 + 'couple.png'),
-        customs: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => p(S5 + 'custom_' + n + '.jpg'))   // the eight customs, in order
+        customs: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => p(S5 + 'custom_' + n + '.jpg')),   // the eight customs, in order
+        voice: {
+          intro1: v(S5 + 'site5_intro1.mp3'),
+          intro2: v(S5 + 'site5_intro2.mp3'),
+          cutscene: v(S5 + 'site5_cutscene.mp3'),
+          outro: v(S5 + 'site5_outro.mp3')
+        }
       },
       healer: {
         bg: p(S6 + 'bg.jpg'),
@@ -148,6 +163,16 @@
           ancak: p(S6 + 'ancak.png'),
           balai: p(S6 + 'balai.png'),
           sampan: p(S6 + 'sampan.png')
+        },
+        voice: {
+          intro: v(S6 + 'site6_intro.mp3'),
+          cutscene: v(S6 + 'site6_cutscene.mp3'),
+          outro: v(S6 + 'site6_outro.mp3'),
+          // each exhibit board, read aloud when its card opens
+          sembuang: v(S6 + 'site6_sembuang.mp3'),
+          ancak: v(S6 + 'site6_ancak.mp3'),
+          balai: v(S6 + 'site6_balai.mp3'),
+          sampan: v(S6 + 'site6_sampan.mp3')
         }
       }
     }

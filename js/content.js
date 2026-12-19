@@ -515,14 +515,16 @@
         pos: { left: 21, top: 60 },
         ambience: 'sea',
         intro: [
-          m('On the beach, our people keep a day for Moyang Laut, the ancestor of the sea. We call it Puja Pantai.', 'speak'),
-          m('Help the village prepare, from dusk until the next morning.', 'stand')
+          m('On the beach, our people keep a day for Moyang Laut, the ancestor of the sea. We call it Puja Pantai.', 'speak', S.puja.voice.intro1),
+          m('Help the village prepare, from dusk until the next morning.', 'stand', S.puja.voice.intro2)
         ],
         // Played when the game is finished, before the reward.
         cutscene: S.puja.finale,
         cutsceneSubtitles: ['The palace stands ready for Moyang Laut, the ancestor of the sea.'],
+        // Narration over the cutscene; original/target seconds set the playback speed (1:1 here).
+        cutsceneAudio: { file: S.puja.voice.cutscene, original: 6, target: 6 },
         outro: [
-          m('Hari Moyang: the Three Houses, and Puja Pantai now rest in the Spirit Archive.', 'speak')
+          m('Hari Moyang: the Three Houses, and Puja Pantai now rest in the Spirit Archive.', 'speak', S.puja.voice.outro)
         ],
         reward: {
           title: 'Moyang Laut Is Honoured',
@@ -539,14 +541,15 @@
         pos: { left: 40, top: 20 },
         ambience: 'hut',
         intro: [
-          m('Do you hear the tambo gong? A wedding is being prepared in the village to the north.', 'speak'),
-          m('Help the families keep each custom in its right time, my child.', 'stand')
+          m('Do you hear the tambo gong? A wedding is being prepared in the village to the north.', 'speak', S.wedding.voice.intro1),
+          m('Help the families keep each custom in its right time, my child.', 'stand', S.wedding.voice.intro2)
         ],
         // Played when the game is finished, before the reward.
         cutscene: S.wedding.finale,
         cutsceneSubtitles: ['Seven times round the anthill: two families become one.'],
+        cutsceneAudio: { file: S.wedding.voice.cutscene, original: 6, target: 6 },
         outro: [
-          m('A Mah Meri Wedding now rests in the Spirit Archive.', 'speak')
+          m('A Mah Meri Wedding now rests in the Spirit Archive.', 'speak', S.wedding.voice.outro)
         ],
         reward: {
           title: 'A Wedding Well Kept',
@@ -563,13 +566,14 @@
         pos: { left: 70, top: 22 },
         ambience: 'bench',
         intro: [
-          m('This hall keeps the ways our healers treated the sick. These are real rites, my child, so here we only look and listen.', 'speak')
+          m('This hall keeps the ways our healers treated the sick. These are real rites, my child, so here we only look and listen.', 'speak', S.healer.voice.intro)
         ],
         // Played when the game is finished, before the reward.
         cutscene: S.healer.finale,
         cutsceneSubtitles: ['The healer\'s tools rest quietly. These rites are still kept today.'],
+        cutsceneAudio: { file: S.healer.voice.cutscene, original: 6, target: 6 },
         outro: [
-          m('The Healing Rites now rest in the Spirit Archive.', 'speak')
+          m('The Healing Rites now rest in the Spirit Archive.', 'speak', S.healer.voice.outro)
         ],
         reward: {
           title: 'The Healing Rites',

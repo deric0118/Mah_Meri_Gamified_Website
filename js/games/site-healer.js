@@ -3,7 +3,8 @@
    The Mah Meri healing rites are real practices, so this place is only for
    looking and reading. Four objects stand on plinths: the Sembuang, the
    Ancak, the Balai (Rumah Semangat) and the Sampan. Open each one to read
-   its stage of the ritual (text from the museum boards, CONTENT.healer);
+   its stage of the ritual (text from the museum boards, CONTENT.healer),
+   read aloud by Moyang (ASSETS.sites.healer.voice);
    once all four are seen, the hall restores its Spirit Archive entry.
    ========================================================================= */
 window.Games = window.Games || {};
@@ -11,7 +12,30 @@ window.Games.healer = (function () {
   // Where each object stands on the painted plinths (% of the stage).
   const PLINTHS = [[22, 64], [41, 64], [60.5, 64], [78.5, 64]];
 
-  let root, opts, hud, card, seen;
+  let root, opts, hud, card, seen, voice = null;
+
+  // Moyang reads the board aloud while its card is open; closing the card stops him.
+  function speak(src) {
+    hush();
+    if (!src || (window.State && State.data.muted)) return;
+    const a = (window.AudioFX && AudioFX.getNarrationEl) ? AudioFX.getNarrationEl() : new Audio();
+    a.pause();
+    a.src = window.Preload ? Preload.src(src) : src;
+    a.currentTime = 0;
+    a.playbackRate = 1;
+    a.muted = false;
+    voice = a;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+
+  function hush() {
+    if (!voice) return;
+    voice.pause();
+    voice.removeAttribute('src');
+    voice.load();
+    voice = null;
+  }
 
   function mount(host, o) {
     opts = o;
@@ -49,6 +73,7 @@ window.Games.healer = (function () {
   function open(ex, btn) {
     if (UI.isBlocked() || !root.classList.contains('open')) return;
     AudioFX.play('flip');
+    speak(ASSETS.sites.healer.voice[ex.key]);
     card.show({
       image: ASSETS.sites.healer.objects[ex.key],
       kicker: ex.kicker,
@@ -56,6 +81,7 @@ window.Games.healer = (function () {
       text: ex.text,
       button: 'Back to the hall',
       onGo: () => {
+        hush();
         seen.add(ex.key);
         btn.classList.add('seen');
         renderHud();
@@ -96,6 +122,7 @@ window.Games.healer = (function () {
   }
 
   function unmount() {
+    hush();
     if (root) root.remove();
     root = null;
   }
