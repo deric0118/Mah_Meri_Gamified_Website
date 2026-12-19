@@ -52,7 +52,7 @@ window.Games.johor = (function () {
   let root, opts, canvas, ctx, raf, lastT, timers, ro;
   let art, hud, card, banner, bannerTimer, mini;
   let mode, phase, phaseT, leg, legT, worldX, speed, lanterns, invuln, shake, coconuts, legNuts;
-  let player, targetY, keys, objects, wake, spawn, warnings, villages, autopilot, t;
+  let player, targetY, keys, objects, wake, spawn, warnings, villages, autopilot, t, finalDockWx;
   let voice = null, voicePlaying = false, voicePaused = false;
 
   // Moyang narrates each coastal stop as the sampan passes its village.
@@ -95,6 +95,7 @@ window.Games.johor = (function () {
     autopilot = false;
     coconuts = 0;
     villages = [];
+    finalDockWx = null;
     worldX = 0;
     t = 0;
 
@@ -279,7 +280,9 @@ window.Games.johor = (function () {
     phase = 'harbour';
     phaseT = 0;
     AudioFX.play('chime');
-    villages.push({ wx: worldX + W + 160, name: last ? 'Batin\'s Jetty' : stop.name });
+    const wx = worldX + W + 160;
+    villages.push({ wx: wx, name: last ? 'Batin\'s Jetty' : stop.name });
+    finalDockWx = last ? wx : null;
     showBanner(last ? 'Journey\'s end · Pulau Carey' : 'Stop ' + (leg + 1) + ' of ' + LEGS.length, stop.name, stop.text);
     speak(stop.audio);
     renderMiniMap();
@@ -311,7 +314,7 @@ window.Games.johor = (function () {
 
   /* ------------------------------ input ------------------------------ */
   function onPointer(e) {
-    if (mode !== 'sail') return;
+    if (mode !== 'sail' || (phase === 'harbour' && finalDockWx != null)) return;
     const r = canvas.getBoundingClientRect();
     targetY = clamp((e.clientY - r.top) / r.height * H, SEA_TOP, SEA_BOTTOM);
   }
@@ -340,7 +343,7 @@ window.Games.johor = (function () {
       t += dt;
       if (mode === 'sail') update(dt);
       else if (mode === 'sinking') sinking(dt);
-      else worldX += 60 * dt; // the sea keeps drifting behind the start card
+      else if (mode === 'card') worldX += 60 * dt; // the sea keeps drifting behind the start card only
     }
     if (!root) return; // the voyage just ended and the game was closed
     draw();
@@ -352,12 +355,29 @@ window.Games.johor = (function () {
     if (phase === 'open') legT += dt;
     else phaseT += dt;
 
-    // In harbour the boat eases to a gentle drift past the village.
-    const want = phase === 'harbour' ? L.speed * 0.72 : L.speed;
-    speed += (want - speed) * Math.min(1, dt * 2);
-    worldX += speed * dt;
+    // In harbour the boat eases to a gentle drift past intermediate villages,
+    // and smoothly pulls up and comes to a complete stop at the final Pulau Carey dock.
+    let docked = false;
+    if (phase === 'harbour' && finalDockWx != null) {
+      const dockScreenX = PLAYER_X + 220;
+      const dist = (finalDockWx - worldX) - dockScreenX;
+      if (dist <= 3) {
+        worldX = finalDockWx - dockScreenX;
+        speed = 0;
+        docked = true;
+      } else {
+        const want = clamp(dist * 0.95, 22, L.speed * 0.85);
+        speed += (want - speed) * Math.min(1, dt * 3.5);
+        worldX = Math.min(finalDockWx - dockScreenX, worldX + speed * dt);
+      }
+      if (dist < 480) targetY = SEA_BOTTOM - 28; // glide gently toward the jetty edge
+    } else {
+      const want = phase === 'harbour' ? L.speed * 0.72 : L.speed;
+      speed += (want - speed) * Math.min(1, dt * 2);
+      worldX += speed * dt;
+    }
 
-    steer(dt);
+    steer(dt, docked);
 
     // spawning stops for the last two seconds so the stretch ends in open water
     if (phase === 'open' && legT < L.dur - 2) {
@@ -388,22 +408,81 @@ window.Games.johor = (function () {
     }
   }
 
-  function steer(dt) {
-    if (autopilot) targetY = autoTarget();
-    if (keys.up) targetY = Math.max(SEA_TOP, targetY - STEER_SPEED * dt);
-    if (keys.down) targetY = Math.min(SEA_BOTTOM, targetY + STEER_SPEED * dt);
+  function steer(dt, docked) {
+    if (!docked) {
+      if (autopilot) targetY = autoTarget();
+      if (keys.up) targetY = Math.max(SEA_TOP, targetY - STEER_SPEED * dt);
+      if (keys.down) targetY = Math.min(SEA_BOTTOM, targetY + STEER_SPEED * dt);
+    }
     const prevY = player.y;
-    player.y += (targetY - player.y) * Math.min(1, dt * 7);
-    player.vy = (player.y - prevY) / Math.max(dt, 0.001);
+    player.y += (targetY - player.y) * Math.min(1, dt * (docked ? 3 : 7));
+    player.vy = docked ? 0 : (player.y - prevY) / Math.max(dt, 0.001);
+  }
+
+  function objectsHit(a, b) {
+    return a.circles.some((ca) => b.circles.some((cb) => {
+      const dx = (a.x + ca[0]) - (b.x + cb[0]);
+      const dy = (a.y + ca[1]) - (b.y + cb[1]);
+      const r = ca[2] + cb[2];
+      return dx * dx + dy * dy < r * r;
+    }));
+  }
+
+  function wreckPirate(p) {
+    p.sunk = true;
+    p.sinkT = 0;
+    p.vx = -speed * 0.45; // lose oar momentum and drift back as it sinks
+    AudioFX.play('crash');
+    pop(p.x, p.y - 48, 'Pirate wrecked!', 'gold');
+    const r = root.getBoundingClientRect();
+    UI.burst(root, p.x / W * r.width, p.y / H * r.height, 10, 'chip');
   }
 
   function moveObjects(dt) {
+    const rocks = objects.filter((o) => o.type === 'rock' && !o.gone);
     objects.forEach((o) => {
+      if (o.type === 'pirate' && o.sunk) {
+        o.sinkT += dt;
+        o.x -= (speed + o.vx) * dt;
+        o.y += 38 * dt;
+        if (o.sinkT >= 1.15) o.gone = true;
+        return;
+      }
       o.x -= (speed + o.vx) * dt;
       if (o.type === 'pirate') {
         o.phase += dt * 1.6;
-        o.y += Math.sin(o.phase) * 38 * dt + Math.sign(player.y - o.y) * Math.min(Math.abs(player.y - o.y), 26 * dt);
+        // Look ahead for rocks and try to steer around them; if a pirate still hits one, it wrecks!
+        let threat = null, bestDx = Infinity;
+        for (let i = 0; i < rocks.length; i++) {
+          const rk = rocks[i];
+          const dx = o.x - rk.x; // positive when rock is ahead (to the left) of the pirate
+          if (dx > -40 && dx < 380 && Math.abs(o.y - rk.y) < 125 && dx < bestDx) {
+            bestDx = dx;
+            threat = rk;
+          }
+        }
+        if (threat) {
+          // Steer toward whichever side of the rock has more open sea
+          const spaceAbove = threat.y - SEA_TOP;
+          const spaceBelow = SEA_BOTTOM - threat.y;
+          let dir;
+          if (Math.abs(o.y - threat.y) > 22) dir = o.y < threat.y ? -1 : 1;
+          else dir = spaceAbove >= spaceBelow ? -1 : 1;
+          // If dodging toward the edge would trap it, flip direction
+          if (dir < 0 && threat.y - 120 < SEA_TOP && spaceBelow > spaceAbove) dir = 1;
+          if (dir > 0 && threat.y + 120 > SEA_BOTTOM && spaceAbove > spaceBelow) dir = -1;
+          o.y += dir * 115 * dt;
+        } else {
+          o.y += Math.sin(o.phase) * 38 * dt + Math.sign(player.y - o.y) * Math.min(Math.abs(player.y - o.y), 26 * dt);
+        }
         o.y = clamp(o.y, SEA_TOP, SEA_BOTTOM);
+
+        for (let i = 0; i < rocks.length; i++) {
+          if (objectsHit(o, rocks[i])) {
+            wreckPirate(o);
+            break;
+          }
+        }
       } else if (o.type === 'nut') {
         o.phase += dt * 3;
       }
@@ -411,8 +490,8 @@ window.Games.johor = (function () {
     objects = objects.filter((o) => o.x > -260 && !o.gone);
     villages = villages.filter((v) => v.wx - worldX > -500);
 
-    // wake behind the stern
-    if (Math.random() < dt * 30) wake.push({ x: PLAYER_X - 105, y: player.y + rand(-14, 14), life: 1 });
+    // wake behind the stern (stops once the boat slows to a halt at the dock)
+    if (speed > 25 && Math.random() < dt * 30) wake.push({ x: PLAYER_X - 105, y: player.y + rand(-14, 14), life: 1 });
     wake.forEach((w) => { w.x -= speed * dt * 0.9; w.life -= dt * 1.1; });
     wake = wake.filter((w) => w.life > 0);
   }
@@ -421,7 +500,7 @@ window.Games.johor = (function () {
     if (invuln > 0) invuln -= dt;
     if (shake > 0) shake -= dt;
     objects.forEach((o) => {
-      if (o.gone || !hits(o)) return;
+      if (o.gone || o.sunk || !hits(o)) return;
       if (o.type === 'nut') {
         o.gone = true;
         coconuts += 1;
@@ -758,7 +837,14 @@ window.Games.johor = (function () {
     } else if (o.type === 'pirate') {
       ctx.save();
       ctx.translate(o.x, o.y);
-      ctx.rotate(Math.sin(o.phase) * 0.06);
+      if (o.sunk) {
+        const k = clamp(1 - o.sinkT / 1.15, 0, 1);
+        ctx.globalAlpha = k;
+        ctx.rotate(o.sinkT * 0.65);
+        ctx.scale(0.65 + 0.35 * k, 0.65 + 0.35 * k);
+      } else {
+        ctx.rotate(Math.sin(o.phase) * 0.06);
+      }
       drawSprite(art.pirate, 0, 0, 330);
       ctx.restore();
     } else if (o.type === 'nut') {
@@ -847,7 +933,7 @@ window.Games.johor = (function () {
     for (let y = SEA_TOP; y <= SEA_BOTTOM; y += 20) {
       let score = -Math.abs(y - player.y) * 0.15;
       objects.forEach((o) => {
-        if (o.gone || o.x < PLAYER_X - 160 || o.x > PLAYER_X + 700) return;
+        if (o.gone || o.sunk || o.x < PLAYER_X - 160 || o.x > PLAYER_X + 700) return;
         const d = Math.abs(o.y - y);
         if (o.type === 'nut') score += Math.max(0, 80 - d);
         else score -= Math.max(0, (o.type === 'pirate' ? 170 : 140) - d) * 4;
